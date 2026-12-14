@@ -23,6 +23,24 @@ var ARTICLE_HEADERS = [
   'Күйі',
 ];
 
+/**
+ * Script Properties мәнін қайтарады. Егер жобада DeployConfig.gs болса,
+ * онда оның RTC_DEPLOY_CONFIG нысаны қосымша қолдау көрсетеді.
+ * Нақты құпиясөзді GitHub-қа емес, осы файлға немесе Script Properties-ке жазыңыз.
+ */
+function configValue_(key) {
+  var value = PropertiesService.getScriptProperties().getProperty(key);
+  if (value) return value;
+  if (
+    typeof RTC_DEPLOY_CONFIG !== 'undefined' &&
+    RTC_DEPLOY_CONFIG &&
+    RTC_DEPLOY_CONFIG[key]
+  ) {
+    return String(RTC_DEPLOY_CONFIG[key]);
+  }
+  return '';
+}
+
 function doGet() {
   return jsonResponse({
     ok: true,
@@ -33,8 +51,7 @@ function doGet() {
 
 function doPost(e) {
   try {
-    var props = PropertiesService.getScriptProperties();
-    var expectedSecret = props.getProperty('WEBHOOK_SECRET');
+    var expectedSecret = configValue_('WEBHOOK_SECRET');
     if (!expectedSecret) {
       return jsonResponse({
         ok: false,
@@ -93,7 +110,7 @@ function doPost(e) {
       }
 
       var emailSent = false;
-      var editorEmail = props.getProperty('ULAN_EDITOR_EMAIL');
+      var editorEmail = configValue_('ULAN_EDITOR_EMAIL');
       if (editorEmail) {
         try {
           MailApp.sendEmail({
@@ -161,7 +178,7 @@ function optionalText_(value, max) {
 
 function getOrCreateSheet_() {
   var props = PropertiesService.getScriptProperties();
-  var spreadsheetId = props.getProperty('SPREADSHEET_ID');
+  var spreadsheetId = configValue_('SPREADSHEET_ID');
   var spreadsheet;
 
   if (spreadsheetId) {

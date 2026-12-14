@@ -10,6 +10,7 @@ Thumbs.db
 coverage
 .clasp.json
 .apps-script-token
+apps-script/DeployConfig.gs
 qa-output
 .pnpm-store
 qa-tools/node_modules

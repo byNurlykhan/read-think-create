@@ -108,6 +108,11 @@ VITE_ULAN_WEBHOOK_TOKEN=<WEBHOOK_SECRET>
 
 Мақала вебхугке тек мұғалім бекіткен соң жіберіледі. Демо-режимде Apps Script мекенжайы болмаса, мақала «жіберілді» деп белгіленеді (имитация); Supabase режимінде мекенжай міндетті.
 
+> Қосымша: құпиясөзді Script Properties-ке қоюдың орнына жобаға жергілікті
+> `apps-script/DeployConfig.gs` файлын қосып, онда
+> `var RTC_DEPLOY_CONFIG = { WEBHOOK_SECRET: '...', ULAN_EDITOR_EMAIL: '...' };`
+> деп жазуға болады. Бұл файл `.gitignore`-ға енгізілген, сондықтан GitHub-қа түспейді.
+
 ## GitHub Pages
 
 `.github/workflows/deploy-pages.yml` файлы `main` тармағына push болғанда PWA-ны жинап, GitHub Pages-ке шығарады.
