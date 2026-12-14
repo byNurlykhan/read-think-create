@@ -1,0 +1,1212 @@
+/* Larger screens get more columns where there is room. */
+@media (min-width: 900px) {
+  .book-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1180px) {
+  .book-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1140px) {
+  .home-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quick-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .teacher-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  .welcome-hero {
+    gap: 26px;
+  }
+
+  .welcome-visual {
+    min-height: 440px;
+  }
+
+  .welcome-visual__float--three {
+    display: none;
+  }
+
+  .welcome-visual__float--one {
+    right: -1%;
+    top: 2%;
+  }
+
+  .welcome-visual__float--two {
+    left: -1%;
+    bottom: 8%;
+  }
+
+  .home-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .home-side .leaderboard-card {
+    grid-column: 1 / -1;
+  }
+
+  .profile-grid,
+  .achievements-grid,
+  .ulan-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .profile-side > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .teacher-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .teacher-sidebar {
+    position: static;
+    height: auto;
+    overflow: visible;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 12px 16px;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.86);
+  }
+
+  .teacher-sidebar__head {
+    grid-column: 1;
+    padding: 0;
+  }
+
+  .teacher-profile-mini {
+    grid-column: 2;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    gap: 7px;
+  }
+
+  .teacher-profile-mini__avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
+    font-size: 15px;
+  }
+
+  .teacher-profile-mini__text {
+    display: none;
+  }
+
+  .teacher-nav {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    gap: 4px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: thin;
+  }
+
+  .teacher-nav__item {
+    flex: 0 0 auto;
+    padding: 9px 12px;
+    border-radius: 13px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .teacher-sidebar__foot {
+    display: none;
+  }
+
+  .teacher-topbar {
+    padding: 10px 16px;
+  }
+
+  .page--teacher {
+    padding: 20px 16px 44px;
+  }
+
+  .moderation-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 920px) {
+  .welcome-shell,
+  .auth-shell {
+    padding: 18px 16px 0;
+  }
+
+  .welcome-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-visual {
+    min-height: 420px;
+  }
+
+  .welcome-footer,
+  .auth-footer {
+    font-size: 15px;
+  }
+
+  .auth-layout {
+    grid-template-columns: 1fr;
+    max-width: 620px;
+    margin-top: 22px;
+  }
+
+  .auth-aside {
+    display: none;
+  }
+
+  .auth-card {
+    padding: 30px 26px;
+  }
+
+  .role-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .role-card {
+    min-height: 230px;
+  }
+
+  .teacher-two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .home-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+    padding: 28px;
+  }
+
+  .home-hero__copy h1 {
+    max-width: 22ch;
+  }
+
+  .home-hero__rank {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    align-self: stretch;
+    gap: 16px;
+    padding: 0;
+  }
+
+  .hero-ring {
+    width: 116px;
+    height: 116px;
+  }
+
+  .hero-ring__emoji {
+    font-size: 40px;
+  }
+
+  .home-hero__rank-text {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .home-hero__rank-text > span {
+    max-width: 34ch;
+  }
+
+  .rank-hero,
+  .upload-preview,
+  .avatar-builder {
+    grid-template-columns: 1fr;
+  }
+
+  .rank-hero__steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .avatar-preview {
+    position: static;
+  }
+
+  .profile-hero {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .profile-hero__avatar {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .profile-hero__copy {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .profile-hero__actions {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+    justify-content: flex-start;
+  }
+
+  .profile-hero__rank {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    max-width: none;
+  }
+
+  .home-side .leaderboard-card {
+    grid-column: auto;
+  }
+
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pending-type-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: 18px 15px 40px;
+  }
+
+  .page--student {
+    padding-bottom: calc(var(--nav-height) + 58px + env(safe-area-inset-bottom));
+  }
+
+  .topbar__inner {
+    padding: 9px 15px;
+  }
+
+  .topbar .brand__text small {
+    display: none;
+  }
+
+  .topbar .brand__mark {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+  }
+
+  .topbar .brand__text strong {
+    font-size: 15px;
+  }
+
+  .install-btn span {
+    display: none;
+  }
+
+  .install-btn {
+    padding: 0 12px !important;
+    min-width: 44px;
+  }
+
+  .teacher-sidebar .install-btn span {
+    display: none;
+  }
+
+  .card {
+    padding: 20px;
+  }
+
+  .form-card {
+    padding: 20px;
+  }
+
+  .library-section {
+    padding: 18px;
+  }
+
+  .section-title {
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+
+  .page-header__row {
+    align-items: flex-start;
+  }
+
+  .page-header__actions {
+    width: 100%;
+  }
+
+  .page-header__actions .btn {
+    flex: 1;
+  }
+
+  .daily-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .modal__head {
+    padding: 18px 20px 0;
+  }
+
+  .modal__body {
+    padding: 16px 20px 18px;
+  }
+
+  .modal__footer {
+    padding: 0 20px 20px;
+  }
+
+  .form-grid--two {
+    grid-template-columns: 1fr;
+  }
+
+  .review-helpers__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-side {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .profile-side {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .profile-side > :first-child {
+    grid-column: auto;
+  }
+
+  .home-hero {
+    padding: 24px;
+    border-radius: 28px;
+  }
+
+  .home-hero__copy h1 {
+    font-size: clamp(28px, 7.6vw, 38px);
+  }
+
+  .home-hero__actions {
+    width: 100%;
+  }
+
+  .home-hero__actions .btn {
+    flex: 1;
+  }
+
+  .quick-actions {
+    gap: 10px;
+  }
+
+  .quick-action {
+    min-height: 74px;
+    padding: 11px;
+  }
+
+  .home-stats {
+    gap: 10px;
+  }
+
+  .stat-tile {
+    min-height: 126px;
+    padding: 14px 14px 13px;
+  }
+
+  .stat-tile__value {
+    font-size: 23px;
+  }
+
+  .achievements-glance,
+  .profile-stats,
+  .diary-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .rank-hero {
+    padding: 24px;
+    border-radius: 28px;
+  }
+
+  .rank-hero__steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .feed-rules {
+    gap: 7px;
+  }
+
+  .review-card {
+    padding: 18px;
+  }
+
+  .reaction-row {
+    gap: 6px;
+  }
+
+  .reaction-btn {
+    padding: 0 10px;
+  }
+
+  .gallery-safety {
+    padding: 13px;
+  }
+
+  .rank-hero__title h2 {
+    font-size: 28px;
+  }
+
+  .upload-warning {
+    padding: 18px;
+  }
+
+  .upload-drop {
+    padding: 22px 14px;
+  }
+
+  .profile-hero {
+    padding: 22px;
+    border-radius: 28px;
+  }
+
+  .profile-hero__actions {
+    width: 100%;
+  }
+
+  .profile-hero__actions .btn {
+    flex: 1;
+  }
+
+  .avatar-preview {
+    padding: 18px;
+  }
+
+  .avatar-preview__stage {
+    min-height: 260px;
+  }
+
+  .avatar-tabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .avatar-tabs button {
+    flex: 0 0 auto;
+    padding: 8px 13px;
+    white-space: nowrap;
+  }
+
+  .avatar-options__foot {
+    justify-content: stretch;
+  }
+
+  .avatar-options__foot .btn {
+    flex: 1;
+  }
+
+  .habits-add .btn {
+    flex: 1;
+  }
+
+  .diary-tabs {
+    border-radius: 16px;
+  }
+
+  .diary-tabs button {
+    padding: 8px 11px;
+  }
+
+  .reader-footer__chapter {
+    display: none;
+  }
+
+  .reader-footer .btn {
+    flex: 1;
+    min-width: 0;
+    padding: 0 8px;
+    gap: 4px;
+  }
+
+  .reader-header__title span {
+    display: none;
+  }
+
+  .reader-header {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .reader-header__title strong {
+    font-size: 15px;
+  }
+
+  .reader-percent {
+    min-width: 34px;
+  }
+
+  .reader-setting__head {
+    align-items: flex-start;
+  }
+
+  .teacher-sidebar .brand__text small {
+    display: none;
+  }
+
+  .teacher-topbar {
+    flex-wrap: wrap;
+    padding: 9px 13px;
+    gap: 8px;
+  }
+
+  .teacher-class-meta {
+    display: none;
+  }
+
+  .teacher-class-picker {
+    flex: 1;
+    min-width: 150px;
+  }
+
+  .teacher-class-picker select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .teacher-topbar__right {
+    flex-wrap: nowrap;
+  }
+
+  .pending-pill {
+    font-size: 15px;
+    padding: 5px 9px;
+  }
+
+  .teacher-sidebar {
+    padding: 10px 13px;
+  }
+
+  .teacher-sidebar .brand__mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+  }
+
+  .teacher-sidebar .brand__text strong {
+    font-size: 15px;
+  }
+
+  .page--teacher {
+    padding: 16px 13px 36px;
+  }
+
+  .teacher-onboarding {
+    padding: 28px 20px;
+  }
+
+  .teacher-settings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .teacher-student-table__row {
+    flex-wrap: wrap;
+  }
+
+  .teacher-student-table__row > .btn {
+    margin-left: 60px;
+  }
+
+  .student-add-form .btn {
+    flex: 1;
+  }
+
+  .moderation-card {
+    padding: 18px;
+  }
+
+  .moderation-card h3 {
+    font-size: 20px;
+  }
+
+  .moderation-tabs {
+    align-self: stretch;
+  }
+
+  .report-controls .field {
+    min-width: 100%;
+  }
+
+  .report-controls > p {
+    max-width: none;
+  }
+
+  .login-form .field__label {
+    line-height: 1.3;
+  }
+
+  .auth-card {
+    padding: 26px 20px;
+    border-radius: 28px;
+  }
+
+  .auth-shell .auth-header {
+    padding: 0 2px;
+  }
+
+  .auth-header .brand__mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+  }
+
+  .auth-header .brand__text small {
+    display: none;
+  }
+
+  .auth-header .brand__text strong {
+    font-size: 15px;
+    letter-spacing: -0.02em;
+  }
+
+  .auth-header .back-link {
+    margin-bottom: 0;
+    white-space: nowrap;
+  }
+
+  .form-actions {
+    justify-content: stretch;
+  }
+
+  .form-actions .btn {
+    flex: 1;
+  }
+
+  .student-pick-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-hero h1 {
+    font-size: clamp(40px, 10vw, 58px);
+  }
+
+  .welcome-hero__text > p {
+    font-size: 16px;
+  }
+
+  .welcome-note {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 680px) {
+  .welcome-visual {
+    display: none;
+  }
+
+  .welcome-main {
+    margin-top: 22px;
+    gap: 36px;
+  }
+
+  .welcome-hero h1 {
+    font-size: clamp(38px, 10.5vw, 52px);
+  }
+
+  .welcome-footer,
+  .auth-footer {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .welcome-header__right .mode-pill {
+    display: none;
+  }
+
+  .role-card {
+    padding: 22px;
+    border-radius: 28px;
+  }
+
+  .home-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quick-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar .brand__text {
+    display: none;
+  }
+
+  .home-hero__tags {
+    gap: 8px 14px;
+  }
+
+  .gallery-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pending-gallery__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .profile-hero__avatar .avatar {
+    width: 100px !important;
+    height: 100px !important;
+  }
+
+  .diary-habits-tease .btn {
+    width: 100%;
+  }
+
+  .gallery-card__foot {
+    padding: 12px 13px;
+  }
+}
+
+@media (max-width: 540px) {
+  .topbar__right {
+    gap: 5px;
+  }
+
+  .topbar .mode-pill {
+    display: none;
+  }
+
+  .xp-pill {
+    padding: 5px 9px;
+    font-size: 15px;
+  }
+
+  .xp-pill span {
+    display: none;
+  }
+
+  .topbar__avatar .avatar {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  .bottom-nav {
+    bottom: calc(9px + env(safe-area-inset-bottom));
+    width: calc(100% - 12px);
+    padding: 5px;
+    border-radius: 28px;
+  }
+
+  .bottom-nav__item {
+    padding: 8px 1px 7px;
+    border-radius: 23px;
+    font-size: 15px;
+    letter-spacing: -0.035em;
+  }
+
+  .bottom-nav__item .icon {
+    width: 21px;
+    height: 21px;
+  }
+
+  .home-stats {
+    gap: 9px;
+  }
+
+  .home-hero__rank {
+    flex-wrap: wrap;
+  }
+
+  .hero-ring {
+    width: 100px;
+    height: 100px;
+  }
+
+  .hero-ring__emoji {
+    font-size: 34px;
+  }
+
+  .home-hero__rank-text strong {
+    font-size: 21px;
+  }
+
+  .daily-card__head {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .daily-fields {
+    gap: 9px;
+  }
+
+  .metric-input {
+    padding: 0 10px;
+  }
+
+  .metric-input input {
+    font-size: 21px;
+  }
+
+  .current-book__body {
+    gap: 13px;
+  }
+
+  .current-book__body > .book-cover--sm {
+    width: 92px;
+  }
+
+  .current-book__info h3 {
+    font-size: 20px;
+  }
+
+  .book-grid {
+    gap: 10px;
+  }
+
+  .book-card__body {
+    padding: 11px 10px 12px;
+    gap: 5px;
+  }
+
+  .book-card h3 {
+    font-size: 17px;
+  }
+
+  .book-card__author {
+    font-size: 15px;
+  }
+
+  .book-card__btn {
+    padding: 0 8px;
+    gap: 5px;
+    font-size: 15px;
+  }
+
+  .book-card__btn .icon {
+    display: none;
+  }
+
+  .book-card__done {
+    right: 11px;
+    top: 12px;
+    bottom: auto;
+    font-size: 15px;
+  }
+
+  .book-card__cover {
+    padding: 8px 8px 0;
+  }
+
+  .book-card .book-cover {
+    padding: 10px;
+    border-radius: 13px;
+  }
+
+  .book-card .book-cover__star {
+    font-size: 19px;
+  }
+
+  .book-card .book-cover__center strong {
+    font-size: 15px;
+  }
+
+  .book-card .book-cover__bottom {
+    display: none;
+  }
+
+  .entry-card {
+    padding: 13px;
+  }
+
+  .entry-card__icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+  }
+
+  .entry-card__title-row h3 {
+    font-size: 17px;
+  }
+
+  .student-pick-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-header__actions .btn {
+    flex: 1 1 100%;
+  }
+
+  .section-title__action {
+    flex-wrap: wrap;
+  }
+
+  .medals-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rank-hero__steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .leaderboard-full__row {
+    gap: 8px;
+    padding: 9px 7px;
+  }
+
+  .leaderboard-full__xp {
+    font-size: 16px;
+  }
+
+  .dialog-actions .btn {
+    width: 100%;
+  }
+
+  .profile-hero {
+    padding: 18px;
+    gap: 11px;
+  }
+
+  .profile-hero__avatar .avatar {
+    width: 86px !important;
+    height: 86px !important;
+  }
+
+  .profile-hero__copy h2 {
+    font-size: 22px;
+  }
+
+  .profile-hero__actions {
+    flex-direction: column;
+  }
+
+  .avatar-preview__stage .avatar {
+    width: 205px !important;
+    height: 205px !important;
+  }
+
+  .avatar-preview__stage {
+    min-height: 235px;
+    padding: 18px 8px;
+  }
+
+  .avatar-option {
+    min-height: 155px;
+    padding: 12px 8px;
+  }
+
+  .avatar-option__preview .avatar {
+    width: 68px !important;
+    height: 68px !important;
+  }
+
+  .avatar-option__lock {
+    width: 68px;
+    height: 68px;
+  }
+
+  .habit-days {
+    gap: 4px;
+  }
+
+  .habit-card {
+    padding: 13px;
+  }
+
+  .habit-day {
+    min-height: 57px;
+    border-radius: 12px;
+    font-size: 15px;
+  }
+
+  .diary-item {
+    padding: 11px;
+  }
+
+  .diary-media-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .reader-header__actions .reader-icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .reader-header__title {
+    align-items: flex-start;
+    text-align: left;
+    padding-left: 2px;
+  }
+
+  .reader-header {
+    gap: 3px;
+  }
+
+  .reader-footer .btn {
+    font-size: 15px;
+  }
+
+  .teacher-sidebar .brand__text {
+    display: none;
+  }
+
+  .teacher-sidebar {
+    grid-template-columns: auto 1fr;
+  }
+
+  .teacher-profile-mini {
+    justify-self: end;
+  }
+
+  .teacher-topbar {
+    flex-wrap: nowrap;
+  }
+
+  .teacher-class-picker > span {
+    display: none;
+  }
+
+  .teacher-topbar__right {
+    gap: 3px;
+  }
+
+  .pending-pill {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+  }
+
+  .pending-pill > span {
+    display: inline-grid;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  .teacher-student-table__row > .btn {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .teacher-student-row__xp {
+    font-size: 15px;
+  }
+
+  .teacher-student-table__name small {
+    font-size: 15px;
+  }
+
+  .moderation-card {
+    padding: 15px;
+  }
+
+  .moderation-card__body {
+    padding: 12px;
+    font-size: 15px;
+  }
+
+  .moderation-actions .btn {
+    flex: 1;
+  }
+
+  .student-add-card,
+  .teacher-students-card,
+  .teacher-library-card,
+  .report-table-card {
+    padding: 16px;
+  }
+
+  .teacher-onboarding__steps {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .teacher-onboarding__steps span {
+    justify-content: center;
+  }
+
+  .teacher-task-actions .btn {
+    width: 100%;
+  }
+
+  .certificate-sheet__bottom {
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .certificate-sheet__bottom > div:last-child {
+    text-align: center;
+  }
+
+  .profile-hero__rank-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+}
+
+@media (max-width: 380px) {
+  .page {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .bottom-nav__item {
+    font-size: 15px;
+    letter-spacing: -0.045em;
+  }
+
+  .topbar__inner {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .welcome-shell,
+  .auth-shell {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .home-hero {
+    padding: 20px;
+  }
+
+  .profile-hero {
+    padding: 16px;
+  }
+
+  .auth-header .brand__text {
+    display: none;
+  }
+
+  .role-card {
+    padding: 18px;
+  }
+
+  .generic .btn,
+  .dialog-actions .btn {
+    width: 100%;
+  }
+}
