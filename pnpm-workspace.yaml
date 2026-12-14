@@ -1,3 +1,5 @@
-onlyBuiltDependencies:
-  - esbuild
+allowBuilds:
+  esbuild: true
+  core-js: false
+  es5-ext: false
 shamefullyHoist: true
