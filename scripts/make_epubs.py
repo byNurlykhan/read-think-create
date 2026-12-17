@@ -22,7 +22,7 @@ def chapter(title: str, paragraphs: list[str], class_name: str | None = None) ->
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="kk" lang="kk">
 <head><meta charset="utf-8"/><title>{html.escape(title)}</title>
-<link rel="stylesheet" type="text/css" href="style.css"/></head>
+<link rel="stylesheet" type="text/css" href="../style.css"/></head>
 <body><h1>{html.escape(title)}</h1>{body}</body></html>
 """
 
