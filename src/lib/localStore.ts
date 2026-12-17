@@ -34,7 +34,7 @@ function getDb(): Promise<IDBPDatabase<LocalDbSchema>> {
 export async function loadStoredState(): Promise<LocalState | undefined> {
   const db = await getDb();
   const value = await db.get('kv', 'state');
-  if (!value || value.version !== 1) return undefined;
+  if (!value || value.version !== 2) return undefined;
   return value;
 }
 

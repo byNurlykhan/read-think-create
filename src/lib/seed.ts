@@ -26,8 +26,8 @@ import type {
 } from './localTypes';
 
 const CLASS_ID = 'class-5a-demo';
-const BOOK_FAIRY = 'book-zhuldyzdy';
-const BOOK_POEM = 'book-okylyk';
+const BOOK_FAIRY = 'book-taza-bulak';
+const BOOK_POEM = 'book-attyn-syny';
 
 function isoDaysAgo(days: number, hour = 18, minute = 0): string {
   const date = new Date();
@@ -187,6 +187,7 @@ function media(
     id,
     classId: CLASS_ID,
     studentId,
+    kind: 'image',
     caption,
     storagePath: null,
     status,
@@ -299,29 +300,29 @@ export async function createSeed(): Promise<SeedResult> {
     {
       id: BOOK_FAIRY,
       classId: CLASS_ID,
-      title: 'Жұлдызды кітапхана',
-      author: 'Оқу шеберханасы',
-      pages: 12,
-      genre: 'fairy',
+      title: 'Таза бұлақ',
+      author: 'Ыбырай Алтынсарин',
+      pages: 10,
+      genre: 'story',
       description:
-        'Кітап оқудың құдіреті туралы жылы, қиялға толы ертегі. Айгүл есімді қыз жұлдызды кітапханаға саяхат жасап, жоғалған сөздерді қайтарады.',
-      coverColor: '#2F54EB',
+        'Алтынсариннің балаларға арнап жазған бес қысқа әңгімесі. Ақсақ құмырсқа, ескі таға, қисық өскен ағаш. Кішкентай нәрседен үлкен сабақ шығады. Мәтін kazneb.kz кітапханасындағы басылымнан алынды.',
+      coverColor: '#0F766E',
       epubPath: null,
-      staticUrl: 'builtin:zhuldyzdy-kitaphana.epub',
+      staticUrl: 'builtin:taza-bulak.epub',
       createdAt: isoDaysAgo(30, 9),
     },
     {
       id: BOOK_POEM,
       classId: CLASS_ID,
-      title: 'Кел, балалар, оқылық!',
-      author: 'Ыбырай Алтынсарин',
-      pages: 4,
+      title: 'Аттың сыны',
+      author: 'Абай Құнанбайұлы',
+      pages: 8,
       genre: 'poem',
       description:
-        'Қазақтың ұлы ағартушысы Ыбырай Алтынсариннің балаларды білімге, кітап оқуға шақыратын өлеңі.',
-      coverColor: '#0F766E',
+        'Абайдың екі өлеңі. Бірінде жүйрік аттың келбеті, екіншісінде қансонарда аңға шыққан бүркітші. Мәтін kazneb.kz кітапханасындағы 1974 жылғы басылымнан алынды.',
+      coverColor: '#C2410C',
       epubPath: null,
-      staticUrl: 'builtin:kel-balalar-okylyk.epub',
+      staticUrl: 'builtin:attyn-syny.epub',
       createdAt: isoDaysAgo(30, 9),
     },
   ];
@@ -523,9 +524,9 @@ export async function createSeed(): Promise<SeedResult> {
       'rv-1',
       'st-1',
       BOOK_FAIRY,
-      'Жұлдызды кітапхана',
-      'Кітап — есік',
-      'Маған «Жұлдызды кітапхана» ертегісі қатты ұнады, себебі онда кітап оқудың құдіреті жайлы жылы ой айтылған. Айгүлдің жоғалған сөздерді іздеп, «үміт» сөзін қайтаруы мені қуантты. Кейіпкерге хат жазсам: «Айгүл, сен батылсың! Мен де сен сияқты кітаптың әр бетінен жаңа әлем тапқым келеді», — деп жазған болар едім. Енді өзім де күн сайын кітап оқимын.',
+      'Таза бұлақ',
+      'Ақсақ құмырсқа',
+      'Маған «Сәтемір хан» әңгімесі ұнады. Құмырсқаның аяғы ақсақ, екі рет құлап түсті. Бірақ үшінші рет тамның төбесіне шығып кетті. Мен де математикадан есеп шыға бермесе тастай салатынмын. Енді тағы бір рет отырып көремін. Сәтемірге айтар едім, сен дұрыс істедің, ойыныңды тастап оқуға кеттің деп.',
       'approved',
       21,
       20,
@@ -578,9 +579,9 @@ export async function createSeed(): Promise<SeedResult> {
       'rv-6',
       'st-2',
       BOOK_FAIRY,
-      'Жұлдызды кітапхана',
-      'Үміт қайта оралды',
-      'Айгүлдің жоғалған сөздерді іздеуі өте қызық болды. «Үміт» деген сөздің қайта оралуы маған қатты ұнады. Бұл ертегі маған қиын сәтте де үмітті жоғалтпау керектігін үйретті.',
+      'Таза бұлақ',
+      'Сабыр деген шөп',
+      'Бәтима мен Злиха бірдей жәшік көтеріп келе жатыр. Біреуі ахлап-үхлеп, біреуі күліп келеді. Бәтима жәшігіне сабыр деген шөп салыпты. Оқып болып күліп жібердім. Анам да маған дәл осылай айтатын еді.',
       'approved',
       4,
       3,
@@ -649,7 +650,7 @@ export async function createSeed(): Promise<SeedResult> {
   ];
 
   const mediaItems: LocalMedia[] = [
-    media('md-1', 'st-1', 'Жұлдызды кітапханадағы сиқырлы түн', 'approved', 18, 17),
+    media('md-1', 'st-1', 'Тамға өрмелеген құмырсқа', 'approved', 18, 17),
     media('md-2', 'st-2', 'Кішкентай ханзада мен түлкі', 'approved', 12, 11),
     media('md-3', 'st-3', 'Абайдың қысы', 'approved', 8, 7),
     media('md-4', 'st-6', 'Ғажайып ғаламшарлар', 'approved', 5, 4),
@@ -697,7 +698,7 @@ export async function createSeed(): Promise<SeedResult> {
       bookId: BOOK_FAIRY,
       title: 'Кітап — менің жолдасым',
       body:
-        'Мен кітап оқығанды жақсы көремін. Әр кітап маған жаңа дос сыйлағандай болады. «Жұлдызды кітапхана» ертегісінде Айгүлдің бастан кешкен саяхаты маған қиялдың күшін көрсетті. Егер сен де жаңа әлемді көргің келсе, бір кітап ашып, бірінші бетін оқып көр. Кім біледі, сенің де жұлдызды кітапханаң сол жерде болар.',
+        'Біздің сыныпта Алтынсариннің әңгімелерін оқыдық. «Әке мен бала» деген әңгімеде бала ескі тағаны көтеруге ерінеді. Сосын әкесі түсіріп жіберген шиені он рет еңкейіп теріп жейді. Оқып отырып ұялдым. Өйткені мен де кейде бір рет жасайтын істі ертеңге қалдырып, кейін екі есе әуре болам.',
       status: 'approved',
       createdAt: isoDaysAgo(18, 16),
       reviewedAt: isoDaysAgo(17, 11),
@@ -710,7 +711,7 @@ export async function createSeed(): Promise<SeedResult> {
       bookId: BOOK_FAIRY,
       title: 'Ертегіден үйренгенім',
       body:
-        'Ертегі оқыған сайын менде жаңа ой пайда болады. «Жұлдызды кітапханада» Айгүл қиындықтан қорықпай, жоғалған сөздерді іздеп шығады. Ол маған кітаптың қадірін түсіну қиын болса да, оқыған сайын адамның ойы да, жүрегі де байитынын көрсетті. Мен бұдан былай күн сайын бір бет болса да оқуға тырысамын.',
+        '«Бақша ағаштары» әңгімесінде бір ағаш тіп-тік, бірі қисық өскен. Тік ағашты күтіп-баптаған екен. Әкесі баласына сен де жас ағашсың дейді. Біз де сондаймыз ғой. Мұғалім, ата-ана бізді түзейді. Бірде ренжимін, бірақ қисық ағаш болғым келмейді.',
       status: 'approved',
       createdAt: isoDaysAgo(14, 16),
       reviewedAt: isoDaysAgo(13, 11),
@@ -723,7 +724,7 @@ export async function createSeed(): Promise<SeedResult> {
       bookId: BOOK_POEM,
       title: 'Ақынның арманы',
       body:
-        'Ыбырай Алтынсарин «Кел, балалар, оқылық!» деп балаларды білімге шақырады. Оның өлеңін оқығанда, оқудың адамға жарық әкелетінін түсінемін. Біз бүгін мектепте оқып жүргеніміз — сол арманның жалғасы. Мен де білімді болып, еліме пайдалы азамат болғым келеді.',
+        'Абайдың «Аттың сыны» өлеңін оқыдым. Бөкен қабақ, қоян жақ, бота тірсек. Ат емес, бүкіл дала жануарлары бір атқа жиналып тұрғандай. Атамның жылқысын есіме түсірдім. Енді жазда ауылға барғанда оның тұяғына, кекіліне басқаша қараймын.',
       status: 'approved',
       createdAt: isoDaysAgo(10, 16),
       reviewedAt: isoDaysAgo(9, 11),
@@ -799,7 +800,7 @@ export async function createSeed(): Promise<SeedResult> {
   localClass.leafCount = leafCount;
 
   const state: LocalState = {
-    version: 1,
+    version: 2,
     teachers: [teacher],
     classes: [localClass],
     students,
@@ -860,7 +861,7 @@ export async function createSeed(): Promise<SeedResult> {
 
 function seedDrawing(id: string): string {
   if (id === 'md-1' || id === 'md-5') {
-    const title = id === 'md-5' ? 'Үміт гүлі' : 'Жұлдызды кітапхана';
+    const title = id === 'md-5' ? 'Үміт гүлі' : 'Ақсақ құмырсқа';
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
 <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#111A4B"/><stop offset="1" stop-color="#4436A8"/></linearGradient></defs>
 <rect width="800" height="600" fill="url(#sky)"/>

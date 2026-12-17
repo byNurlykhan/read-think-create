@@ -109,10 +109,14 @@ export interface Review {
   reactions: Record<ReactionKind, string[]>;
 }
 
+export type MediaKind = 'image' | 'audio';
+
 export interface MediaItem {
   id: string;
   classId: string;
   studentId: string;
+  /** image: сурет, audio: «Кітап дауысы» жазбасы. */
+  kind: MediaKind;
   caption: string;
   storagePath: string | null;
   imageUrl: string;
@@ -282,6 +286,7 @@ export interface NewArticleInput {
 export interface NewMediaInput {
   blob: Blob;
   caption: string;
+  kind?: MediaKind;
 }
 
 export interface NewBookInput {

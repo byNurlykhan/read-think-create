@@ -40,7 +40,7 @@ export interface LocalReaction {
 }
 
 export interface LocalState {
-  version: 1;
+  version: 2;
   teachers: LocalTeacher[];
   classes: LocalClass[];
   students: StudentProfile[];

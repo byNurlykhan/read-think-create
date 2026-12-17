@@ -226,11 +226,32 @@ function mapReviewRow(row: any, reactions: any[]): Review {
   };
 }
 
+function mediaExtension(contentType: string): string {
+  switch (contentType) {
+    case 'image/png':
+      return 'png';
+    case 'image/webp':
+      return 'webp';
+    case 'audio/webm':
+      return 'webm';
+    case 'audio/ogg':
+      return 'ogg';
+    case 'audio/mp4':
+    case 'audio/x-m4a':
+      return 'm4a';
+    case 'audio/mpeg':
+      return 'mp3';
+    default:
+      return 'jpg';
+  }
+}
+
 function mapMediaRow(row: any, imageUrl = ''): MediaItem {
   return {
     id: row.id,
     classId: row.class_id,
     studentId: row.student_id,
+    kind: row.kind === 'audio' ? 'audio' : 'image',
     caption: row.caption,
     storagePath: row.storage_path ?? null,
     imageUrl,
@@ -861,8 +882,9 @@ export class SupabaseBackend implements Backend {
 
   async submitMedia(input: NewMediaInput): Promise<void> {
     const { studentId, classId } = this.currentStudent();
-    const contentType = input.blob.type || 'image/jpeg';
-    const extension = contentType === 'image/png' ? 'png' : contentType === 'image/webp' ? 'webp' : 'jpg';
+    const kind = input.kind ?? (input.blob.type.startsWith('audio/') ? 'audio' : 'image');
+    const contentType = (input.blob.type || (kind === 'audio' ? 'audio/webm' : 'image/jpeg')).split(';')[0];
+    const extension = mediaExtension(contentType);
     const path = `${studentId}/${randomId()}.${extension}`;
     const { error: uploadError } = await this.client.storage
       .from('media')
@@ -872,6 +894,7 @@ export class SupabaseBackend implements Backend {
       class_id: classId,
       student_id: studentId,
       caption: input.caption,
+      kind,
       storage_path: path,
       status: 'pending',
       warning_ack: true,

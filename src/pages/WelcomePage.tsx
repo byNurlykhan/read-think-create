@@ -75,7 +75,7 @@ export function WelcomePage() {
             <div className="welcome-visual__glow" />
             <div className="welcome-visual__card">
               <span className="welcome-visual__eyebrow">Бүгінгі оқу</span>
-              <strong>Жұлдызды кітапхана</strong>
+              <strong>Таза бұлақ</strong>
               <div className="welcome-visual__book">
                 <Icon name="bookOpen" size={64} />
                 <span>✦</span>
@@ -85,7 +85,7 @@ export function WelcomePage() {
               </div>
               <div className="welcome-visual__meta">
                 <span>45%</span>
-                <span>12 бет</span>
+                <span>10 бет</span>
               </div>
             </div>
             <div className="welcome-visual__float welcome-visual__float--one">

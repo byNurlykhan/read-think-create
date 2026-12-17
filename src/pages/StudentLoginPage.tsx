@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { AuthShell } from '../components/AuthShell';
 import { Button } from '../components/Button';
@@ -21,6 +21,7 @@ export function StudentLoginPage() {
   const [showCode, setShowCode] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const codeRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (session) return;
@@ -153,6 +154,11 @@ export function StudentLoginPage() {
                       onClick={() => {
                         setSelectedStudentId(student.id);
                         setError(null);
+                        // Тізім ұзын болса, құпиясөз өрісі төменде қалып қояды.
+                        window.setTimeout(() => {
+                          codeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                          codeRef.current?.focus({ preventScroll: true });
+                        }, 60);
                       }}
                       disabled={student.blocked}
                       aria-pressed={selected}
@@ -196,6 +202,7 @@ export function StudentLoginPage() {
               <Icon name="key" size={20} />
               <input
                 id="class-code"
+                ref={codeRef}
                 className="input input--with-icon input--with-action"
                 type={showCode ? 'text' : 'password'}
                 value={code}

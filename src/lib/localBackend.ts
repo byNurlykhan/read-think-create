@@ -703,12 +703,21 @@ export class LocalBackend implements Backend {
     await this.enqueue(async () => {
       const { student } = this.requireStudent();
       const state = this.requireState();
-      const caption = ensureText(input.caption, 'Сурет атауы', 2, 120);
-      if (!input.blob.type.startsWith('image/')) {
-        throw new AppError('VALIDATION', 'Тек сурет файлдарын жүктеуге болады.');
+      const kind = input.kind ?? (input.blob.type.startsWith('audio/') ? 'audio' : 'image');
+      const caption = ensureText(input.caption, kind === 'audio' ? 'Жазбаның атауы' : 'Сурет атауы', 2, 120);
+      if (kind === 'image' && !input.blob.type.startsWith('image/')) {
+        throw new AppError('VALIDATION', 'Мұнда тек сурет жүктеледі.');
+      }
+      if (kind === 'audio' && !input.blob.type.startsWith('audio/')) {
+        throw new AppError('VALIDATION', 'Дыбыс жазылмай қалды. Тағы бір рет жазып көр.');
       }
       if (input.blob.size > 6 * 1024 * 1024) {
-        throw new AppError('VALIDATION', 'Сурет тым үлкен. Оны кішірейтіп қайталап көріңіз.');
+        throw new AppError(
+          'VALIDATION',
+          kind === 'audio'
+            ? 'Жазба тым ұзақ болып кетті. Үш минуттан қысқа етіп оқы.'
+            : 'Сурет тым үлкен екен. Кішірейтіп, қайта жүктеп көр.',
+        );
       }
       const id = randomId();
       await putMediaBlob(id, input.blob);
@@ -716,6 +725,7 @@ export class LocalBackend implements Backend {
         id,
         classId: student.classId,
         studentId: student.id,
+        kind,
         caption,
         storagePath: null,
         status: 'pending',

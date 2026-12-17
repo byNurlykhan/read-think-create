@@ -30,10 +30,11 @@ export function GalleryPage() {
     return map;
   }, [classmates, student]);
 
-  const approved = media
+  const images = media.filter((item) => item.kind !== 'audio');
+  const approved = images
     .filter((item) => item.status === 'approved')
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const mine = media
+  const mine = images
     .filter((item) => item.studentId === student.id && item.status !== 'approved')
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
