@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import {
   HashRouter,
   Navigate,
@@ -24,6 +24,8 @@ import { LibraryPage } from './pages/LibraryPage';
 import { PhysicalBookPage } from './pages/PhysicalBookPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { ReviewComposerPage } from './pages/ReviewComposerPage';
+import { TasksPage } from './pages/TasksPage';
+import { AdminPage } from './pages/AdminPage';
 import { StudentLoginPage } from './pages/StudentLoginPage';
 import { TeacherDashboardPage } from './pages/TeacherDashboardPage';
 import { TeacherLibraryPage } from './pages/TeacherLibraryPage';
@@ -35,9 +37,6 @@ import { UlanPage } from './pages/UlanPage';
 import { WelcomePage } from './pages/WelcomePage';
 import { AuthProvider, useAuth } from './state/AuthContext';
 
-const ReaderPage = lazy(() =>
-  import('./pages/ReaderPage').then((module) => ({ default: module.ReaderPage })),
-);
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -109,7 +108,8 @@ function AppRoutes() {
               <Route path="/feed" element={<FeedPage />} />
               <Route path="/review/new" element={<ReviewComposerPage />} />
               <Route path="/books/new" element={<PhysicalBookPage />} />
-              <Route path="/read/:bookId" element={<ReaderPage />} />
+              <Route path="/tasks" element={<TasksPage />} />
+              <Route path="/read/:bookId" element={<Navigate to="/library" replace />} />
               <Route path="/diary" element={<DiaryPage />} />
               <Route path="/avatar" element={<AvatarBuilderPage />} />
               <Route path="/ulan" element={<UlanPage />} />
@@ -123,6 +123,7 @@ function AppRoutes() {
               <Route path="students" element={<TeacherStudentsPage />} />
               <Route path="library" element={<TeacherLibraryPage />} />
               <Route path="reports" element={<TeacherReportsPage />} />
+              <Route path="admin" element={<AdminPage />} />
             </Route>
           </Route>
 

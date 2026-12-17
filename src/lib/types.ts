@@ -203,6 +203,56 @@ export interface BookProgress {
   completedAt: string | null;
 }
 
+export type NoteKind =
+  | 'insight'
+  | 'word'
+  | 'quote'
+  | 'question'
+  | 'letter'
+  | 'ending'
+  | 'summary';
+
+export interface ReadingNote {
+  id: string;
+  classId: string;
+  studentId: string;
+  kind: NoteKind;
+  bookTitle: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface NewNoteInput {
+  kind: NoteKind;
+  bookTitle: string;
+  body: string;
+}
+
+export interface AdminTeacher {
+  id: string;
+  email: string;
+  name: string;
+  createdAt: string;
+  lastSignInAt: string | null;
+  blocked: boolean;
+  classCount: number;
+  studentCount: number;
+}
+
+export interface AdminOverview {
+  signupOpen: boolean;
+  totals: {
+    teachers: number;
+    classes: number;
+    students: number;
+    readingEntries: number;
+    reviews: number;
+    notes: number;
+    finishedBooks: number;
+  };
+  teachers: AdminTeacher[];
+}
+
 export interface LoginStudentOption {
   id: string;
   fullName: string;
@@ -232,6 +282,7 @@ export interface StudentSnapshot {
   weeklyTask: WeeklyTask | null;
   weeklyResponse: WeeklyResponse | null;
   articles: Article[];
+  notes: ReadingNote[];
 }
 
 export interface TeacherProfile {
@@ -254,6 +305,7 @@ export interface TeacherSnapshot {
   weeklyResponses: WeeklyResponse[];
   articles: Article[];
   progress: BookProgress[];
+  notes: ReadingNote[];
 }
 
 export type Session =
@@ -296,7 +348,6 @@ export interface NewBookInput {
   pages: number;
   genre: GenreId;
   description: string;
-  file: File;
 }
 
 export interface DailyLogInput {

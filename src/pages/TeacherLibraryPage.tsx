@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BookCover, Card, EmptyState, PageHeader, SectionTitle } from '../components/ui';
 import { Button } from '../components/Button';
@@ -8,7 +8,6 @@ import { useToast } from '../components/Toast';
 import { GENRES, genreLabel } from '../lib/constants';
 import { formatDateKey, localDateKey } from '../lib/date';
 import { errorMessage } from '../lib/errors';
-import { formatBytes } from '../lib/image';
 import type { GenreId } from '../lib/types';
 import { useAuth } from '../state/AuthContext';
 import { useTeacherData } from '../state/TeacherDataContext';
@@ -25,14 +24,12 @@ export function TeacherLibraryPage() {
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     : [];
 
-  const fileRef = useRef<HTMLInputElement>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
   const [pages, setPages] = useState(0);
   const [genre, setGenre] = useState<GenreId>('story');
   const [description, setDescription] = useState('');
-  const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -43,9 +40,7 @@ export function TeacherLibraryPage() {
     setPages(0);
     setGenre('story');
     setDescription('');
-    setFile(null);
     setError(null);
-    if (fileRef.current) fileRef.current.value = '';
     setAddOpen(true);
   };
 
@@ -57,10 +52,6 @@ export function TeacherLibraryPage() {
       setError('Кітап атын, авторын және бет санын толтырыңыз.');
       return;
     }
-    if (!file) {
-      setError('EPUB файлын таңдаңыз.');
-      return;
-    }
     setAdding(true);
     try {
       await backend.addBook({
@@ -70,10 +61,9 @@ export function TeacherLibraryPage() {
         pages,
         genre,
         description: description.trim(),
-        file,
       });
       await refresh();
-      showToast('Кітап кітапханаға қосылды!');
+      showToast('Кітап оқу тізіміне қосылды.');
       setAddOpen(false);
     } catch (caught) {
       setError(errorMessage(caught));
@@ -85,7 +75,7 @@ export function TeacherLibraryPage() {
   const handleDelete = async (bookId: string, bookTitle: string) => {
     if (
       !window.confirm(
-        `«${bookTitle}» кітабын жоюға сенімдісің бе? Оқушылардың оқу барысы мен осы кітапқа қатысты аяқталған жазбалары жойылады.`,
+        `«${bookTitle}» кітабын тізімнен алып тастайсыз ба? Оқушылардың осы кітап бойынша белгілеген беттері де өшеді.`,
       )
     ) {
       return;
@@ -108,7 +98,7 @@ export function TeacherLibraryPage() {
         <PageHeader
           eyebrow="Кітапхана"
           title="Сынып кітапханасы"
-          subtitle="EPUB кітаптарды қосып, оқушыларға оқуға мүмкіндік беріңіз."
+          subtitle="Балалар оқитын қағаз кітаптардың тізімін осында жасайсыз."
         />
         <Card>
           <EmptyState
@@ -131,28 +121,28 @@ export function TeacherLibraryPage() {
       <PageHeader
         eyebrow="Кітапхана"
         title="Сынып кітапханасы"
-        subtitle={`${activeClass.name} · оқушылар осы жердегі EPUB кітаптарды қосымшаның ішінде оқи алады.`}
+        subtitle={`${activeClass.name}. Балалар кітапты қолға алып оқиды, ал осы жерде қай бетке жеткенін белгілеп отырады.`}
         actions={
           <Button onClick={openAdd} leftIcon={<Icon name="plus" size={18} />}>
-            EPUB кітап қосу
+            Кітап қосу
           </Button>
         }
       />
 
       <Card className="teacher-library-card">
         <SectionTitle
-          title="Электрондық кітаптар"
-          subtitle="Оқу қаріпі, түнгі режим, бетбелгі және оқу пайызы автоматты жұмыс істейді"
+          title="Оқу тізімі"
+          subtitle="Оқушы әр кітапта қай бетте тұрғанын өзі белгілейді"
           action={<span className="count-chip">{books.length} кітап</span>}
         />
         {books.length === 0 ? (
           <EmptyState
             icon="library"
             title="Кітапхана әзірге бос"
-            text="Бірінші EPUB кітапты қосыңыз. Ол оқушылардың кітапханасында дереу пайда болады. Қосымшаның public/books қалтасында екі үлгі EPUB бар."
+            text="Сыныпқа оқитын бірінші кітапты қосыңыз. Ол балалардың кітапханасында бірден көрінеді."
             action={
               <Button onClick={openAdd} leftIcon={<Icon name="plus" size={18} />}>
-                EPUB кітап қосу
+                Кітап қосу
               </Button>
             }
           />
@@ -192,12 +182,10 @@ export function TeacherLibraryPage() {
 
       <p className="teacher-note">
         <Icon name="info" size={18} />
-        Қолдау көрсетілетін формат: EPUB (.epub), көлемі 60 МБ-қа дейін. Кітап қосылған
-        соң оқушы оны ашқанда оқу пайызы, бетбелгі мен қаріп баптаулары автоматты
-        сақталады.
+        Кітаптың өзі мектеп кітапханасынан не үйден алынады. Мұнда тек атын, авторын және бет санын жазып қоясыз.
       </p>
 
-      <Modal open={addOpen} onClose={() => setAddOpen(false)} title="EPUB кітап қосу" size="md">
+      <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Кітап қосу" size="md">
         <form className="form-stack" onSubmit={handleAdd}>
           <div className="form-grid form-grid--two">
             <div className="field">
@@ -210,7 +198,7 @@ export function TeacherLibraryPage() {
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 maxLength={160}
-                placeholder="Мысалы: Жұлдызды кітапхана"
+                placeholder="Мысалы: Менің атым Қожа"
                 autoComplete="off"
               />
             </div>
@@ -275,32 +263,6 @@ export function TeacherLibraryPage() {
               placeholder="Кітап туралы бір-екі сөйлем (міндетті емес)"
             />
           </div>
-          <div className="field">
-            <span className="field__label">EPUB файлы</span>
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".epub,application/epub+zip"
-              className="file-input-hidden"
-              onChange={(event) => {
-                setFile(event.target.files?.[0] ?? null);
-                setError(null);
-              }}
-            />
-            <div className="book-file-pick">
-              <Button
-                variant="secondary"
-                onClick={() => fileRef.current?.click()}
-                leftIcon={<Icon name="upload" size={18} />}
-              >
-                Файл таңдау
-              </Button>
-              <span>
-                {file ? `${file.name} · ${formatBytes(file.size)}` : 'Файл таңдалмады (.epub)'}
-              </span>
-            </div>
-            <p className="field__hint">Тек .epub форматы, көлемі 60 МБ-қа дейін.</p>
-          </div>
           {error ? (
             <div className="form-error" role="alert">
               <Icon name="alert" size={20} />
@@ -314,10 +276,10 @@ export function TeacherLibraryPage() {
             <Button
               type="submit"
               loading={adding}
-              disabled={!file || !title.trim() || author.trim().length < 2 || pages < 1}
-              leftIcon={<Icon name="upload" size={18} />}
+              disabled={!title.trim() || author.trim().length < 2 || pages < 1}
+              leftIcon={<Icon name="plus" size={18} />}
             >
-              Кітапханаға қосу
+              Тізімге қосу
             </Button>
           </div>
         </form>

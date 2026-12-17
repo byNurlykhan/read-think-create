@@ -349,7 +349,7 @@ export function HomePage() {
           </p>
           <div className="home-hero__actions">
             <Link
-              to={activeBook ? `/read/${activeBook.id}` : '/library'}
+              to="/library"
               className="btn btn--amber btn--lg"
             >
               <Icon name="bookOpen" size={21} />
@@ -464,7 +464,7 @@ export function HomePage() {
                       ? 'Ертегі'
                       : featuredBook.genre === 'poem'
                         ? 'Өлең'
-                        : 'Электрондық кітап'}
+                        : 'Қағаз кітап'}
                   </Chip>
                   <h3>{featuredBook.title}</h3>
                   <p>{featuredBook.author}</p>
@@ -476,11 +476,11 @@ export function HomePage() {
                     />
                   ) : (
                     <p className="current-book__pages">
-                      {featuredBook.pages} бет · EPUB форматы
+                      {featuredBook.pages} бет
                     </p>
                   )}
                   <Link
-                    to={`/read/${featuredBook.id}`}
+                    to="/library"
                     className="btn btn--primary btn--md current-book__btn"
                   >
                     <Icon name="bookOpen" size={19} />
@@ -488,8 +488,8 @@ export function HomePage() {
                       {activeBook
                         ? 'Жалғастыру'
                         : progress.some((item) => item.bookId === featuredBook.id && item.completedAt)
-                          ? 'Қайта оқу'
-                          : 'Оқуды бастау'}
+                          ? 'Оқып шықтым'
+                          : 'Бетті белгілеу'}
                     </span>
                   </Link>
                 </div>
@@ -498,7 +498,7 @@ export function HomePage() {
               <EmptyState
                 icon="library"
                 title="Кітапхана әзірге бос"
-                text="Сынып жетекшісі EPUB кітап қосқан соң, ол осында пайда болады. Физикалық кітапты да қосуға болады."
+                text="Мұғалім кітап қосқанда осында шығады. Өзің оқып жүрген кітапты да қоса бер."
                 action={
                   <Link to="/books/new" className="btn btn--secondary btn--md">
                     Физикалық кітап қосу

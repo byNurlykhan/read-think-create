@@ -14,6 +14,7 @@ import {
 import { formatDateKey, localDateKey } from '../lib/date';
 import { errorMessage } from '../lib/errors';
 import { getRank } from '../lib/progress';
+import { NOTE_TASKS, noteTaskLabel } from '../lib/tasks';
 import { useAuth } from '../state/AuthContext';
 import { useTeacherData } from '../state/TeacherDataContext';
 
@@ -49,6 +50,26 @@ export function TeacherStudentsPage() {
       showToast(errorMessage(caught), 'error');
     } finally {
       setAdding(false);
+    }
+  };
+
+  const handleDelete = async (studentId: string, studentName: string) => {
+    if (
+      !window.confirm(
+        `${studentName} тізімнен толық өшіріледі. Оның оқыған кітаптары, жазбалары мен ұпайы да бірге өшеді. Мұны кері қайтару мүмкін емес. Өшіре берейін бе?`,
+      )
+    ) {
+      return;
+    }
+    setBusyId(studentId);
+    try {
+      await backend.deleteStudent(studentId);
+      await refresh();
+      showToast(`${studentName} тізімнен өшірілді.`);
+    } catch (caught) {
+      showToast(errorMessage(caught), 'error');
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -108,7 +129,7 @@ export function TeacherStudentsPage() {
       <Card className="student-add-card">
         <SectionTitle
           title="Оқушы қосу"
-          subtitle="Аты-жөнін толық жазыңыз — оқушы кіру кезінде осы тізімнен таңдайды."
+          subtitle="Аты-жөнін толық жазыңыз. Оқушы кірерде өз атын осы тізімнен табады."
         />
         <form className="student-add-form" onSubmit={handleAdd}>
           <div className="input-wrap">
@@ -137,7 +158,7 @@ export function TeacherStudentsPage() {
       <Card className="teacher-students-card">
         <SectionTitle
           title="Тіркелген оқушылар"
-          subtitle="Бұғатталған оқушы деректері сақталады, бірақ қазір кіре алмайды"
+          subtitle="Бұғатталған баланың деректері сақталады. Өшірілген баланың бәрі өшеді."
           action={<span className="count-chip">{students.length} оқушы</span>}
         />
         {students.length === 0 ? (
@@ -180,6 +201,41 @@ export function TeacherStudentsPage() {
                   >
                     {student.blocked ? 'Бұғаттан шығару' : 'Уақытша бұғаттау'}
                   </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={isBusy}
+                    onClick={() => void handleDelete(student.id, student.fullName)}
+                    leftIcon={<Icon name="trash" size={17} />}
+                  >
+                    Өшіру
+                  </Button>
+                  {(() => {
+                    const notes = snapshot.notes.filter((note) => note.studentId === student.id);
+                    if (notes.length === 0) return null;
+                    return (
+                      <details className="teacher-student-notes">
+                        <summary>
+                          Тапсырма жазбалары: {notes.length}.{' '}
+                          {NOTE_TASKS.map((task) => {
+                            const count = notes.filter((note) => note.kind === task.kind).length;
+                            return count ? `${task.short} ${count}/${task.target}` : null;
+                          })
+                            .filter(Boolean)
+                            .join(', ')}
+                        </summary>
+                        <ul>
+                          {[...notes].reverse().map((note) => (
+                            <li key={note.id}>
+                              <b>{noteTaskLabel(note.kind)}</b>
+                              {note.bookTitle ? <i> «{note.bookTitle}»</i> : null}
+                              <p>{note.body}</p>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    );
+                  })()}
                 </article>
               );
             })}

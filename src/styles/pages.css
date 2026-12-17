@@ -5159,3 +5159,117 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* Тапсырмалар */
+.tasks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.task-card {
+  display: grid;
+  gap: 12px;
+}
+.task-card.is-open {
+  grid-column: 1 / -1;
+}
+.task-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.task-card__icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 14px;
+  background: var(--bg-soft, #eef2ff);
+  color: var(--brand, #2f54eb);
+}
+.task-card.is-done .task-card__icon {
+  background: #dcfce7;
+  color: #15803d;
+}
+.task-card__title {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.task-card__title small {
+  color: var(--muted, #667085);
+}
+.task-card.is-open .task-card__head > svg:last-child {
+  transform: rotate(180deg);
+}
+.task-card__body {
+  display: grid;
+  gap: 14px;
+}
+.task-card__hint {
+  margin: 0;
+  color: var(--muted, #667085);
+}
+.task-card__actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.task-card__actions small {
+  color: var(--muted, #667085);
+}
+.task-notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.task-notes li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  justify-content: space-between;
+  background: var(--bg-soft, #f6f7fb);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.task-notes li p {
+  margin: 2px 0 4px;
+  white-space: pre-wrap;
+}
+.task-notes li small {
+  color: var(--muted, #667085);
+}
+.task-notes__delete {
+  border: 0;
+  background: none;
+  color: var(--muted, #667085);
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* Қағаз кітап трекері */
+.book-track {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.book-track .input {
+  width: 92px;
+}
+.book-track small {
+  color: var(--muted, #667085);
+  white-space: nowrap;
+}

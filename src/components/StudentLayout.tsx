@@ -17,6 +17,7 @@ import { PageLoader } from './ui';
 const NAV_ITEMS: { to: string; label: string; icon: IconName }[] = [
   { to: '/home', label: 'Басты бет', icon: 'home' },
   { to: '/library', label: 'Кітапхана', icon: 'library' },
+  { to: '/tasks', label: 'Тапсырма', icon: 'bulb' },
   { to: '/achievements', label: 'Жетістіктер', icon: 'trophy' },
   { to: '/profile', label: 'Профиль', icon: 'user' },
 ];

@@ -10,7 +10,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png', 'books/*.epub'],
+      includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
         name: 'READ – THINK – CREATE: оқырманнан шығармашыл тұлғаға дейін',
         short_name: 'READ CREATE',
@@ -64,7 +64,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: [
-          '**/*.{js,css,html,ico,png,svg,woff2,epub,webmanifest}',
+          '**/*.{js,css,html,ico,png,svg,woff2,webmanifest}',
         ],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,

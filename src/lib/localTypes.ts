@@ -9,6 +9,7 @@ import type {
   MediaItem,
   ReactionKind,
   ReadingEntry,
+  ReadingNote,
   Review,
   StudentProfile,
   WeeklyResponse,
@@ -56,6 +57,7 @@ export interface LocalState {
   weeklyResponses: WeeklyResponse[];
   articles: Article[];
   progress: BookProgress[];
+  notes?: ReadingNote[];
 }
 
 export interface LocalSession {

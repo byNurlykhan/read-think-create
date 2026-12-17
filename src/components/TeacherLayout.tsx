@@ -44,6 +44,17 @@ export function TeacherLayout() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedClassId, setSelectedClassIdState] = useState(readStoredClassId);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    void backend.isAdmin().then((value) => {
+      if (alive) setIsAdmin(value);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [backend]);
 
   const load = useCallback(async () => {
     try {
@@ -176,7 +187,7 @@ export function TeacherLayout() {
             </button>
           </div>
           <nav className="teacher-nav" aria-label="Мұғалім мәзірі">
-            {NAV_ITEMS.map((item) => (
+            {[...NAV_ITEMS, ...(isAdmin ? [{ to: '/teacher/admin', label: 'Әкімші', icon: 'key' as IconName, end: false }] : [])].map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}

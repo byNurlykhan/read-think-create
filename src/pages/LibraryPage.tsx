@@ -1,4 +1,10 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Button } from '../components/Button';
+import { useToast } from '../components/Toast';
+import { errorMessage } from '../lib/errors';
+import type { Book, BookProgress } from '../lib/types';
+import { useAuth } from '../state/AuthContext';
 import {
   BookCover,
   Card,
@@ -26,7 +32,7 @@ export function LibraryPage() {
       <PageHeader
         eyebrow="Оқу әлемі"
         title="Кітапхана"
-        subtitle="Электрондық кітапты оқы немесе қағаз кітап туралы әсеріңді жаз."
+        subtitle="Кітапты қолыңа алып оқы да, осында қай бетке жеткеніңді белгілей бер."
         actions={
           <>
             <Link to="/gallery" className="btn btn--secondary btn--md">
@@ -35,7 +41,7 @@ export function LibraryPage() {
             </Link>
             <Link to="/books/new" className="btn btn--primary btn--md">
               <Icon name="plus" size={19} />
-              <span>Физикалық кітап қосу</span>
+              <span>Өз кітабымды қосу</span>
             </Link>
           </>
         }
@@ -43,18 +49,18 @@ export function LibraryPage() {
 
       <Card className="library-section">
         <SectionTitle
-          title="Электрондық кітаптар"
-          subtitle="Сынып кітапханасындағы EPUB кітаптар"
+          title="Сыныптың оқу тізімі"
+          subtitle="Мұғалім ұсынған кітаптар. Қай бетте тұрсаң, соны жаз."
           action={<span className="count-chip">{books.length} кітап</span>}
         />
         {books.length === 0 ? (
           <EmptyState
             icon="library"
             title="Кітапхана әзірге бос"
-            text="Сынып жетекшісі EPUB кітап қосқан соң, олар осы жерде пайда болады. Әзірге физикалық кітап туралы жазба қосуға болады."
+            text="Мұғалім кітап қосқанда осында шығады. Әзірге өзің оқып жүрген кітапты қоса бер."
             action={
               <Link to="/books/new" className="btn btn--primary btn--md">
-                Физикалық кітап қосу
+                Өз кітабымды қосу
               </Link>
             }
           />
@@ -95,19 +101,7 @@ export function LibraryPage() {
                         <span>{Math.round(itemProgress.percent)}% оқылды</span>
                       ) : null}
                     </div>
-                    <Link
-                      to={`/read/${book.id}`}
-                      className={`btn ${completed ? 'btn--secondary' : 'btn--primary'} btn--md book-card__btn`}
-                    >
-                      <Icon name="bookOpen" size={18} />
-                      <span>
-                        {completed
-                          ? 'Қайта оқу'
-                          : started
-                            ? 'Жалғастыру'
-                            : 'Оқуды бастау'}
-                      </span>
-                    </Link>
+                    <BookTracker book={book} progress={itemProgress} />
                   </div>
                 </article>
               );
@@ -213,6 +207,71 @@ export function LibraryPage() {
         <Icon name="info" size={18} />
         Кітап жанры: {GENRES.map((genre) => genre.label).join(', ')}.
       </p>
+    </div>
+  );
+}
+
+function BookTracker({ book, progress }: { book: Book; progress: BookProgress | undefined }) {
+  const { backend } = useAuth();
+  const { refresh } = useStudentData();
+  const { showToast } = useToast();
+  const currentPage = progress ? Math.round((progress.percent / 100) * book.pages) : 0;
+  const [page, setPage] = useState(currentPage ? String(currentPage) : '');
+  const [saving, setSaving] = useState(false);
+  const completed = Boolean(progress?.completedAt);
+
+  if (completed) {
+    return (
+      <Link
+        to={`/books/new?title=${encodeURIComponent(book.title)}&author=${encodeURIComponent(book.author)}&pages=${book.pages}&genre=${book.genre}`}
+        className="btn btn--secondary btn--md book-card__btn"
+      >
+        <Icon name="pen" size={18} />
+        <span>Үш сұраққа жауап беру</span>
+      </Link>
+    );
+  }
+
+  const save = async () => {
+    const value = Math.max(0, Math.min(book.pages, Math.round(Number(page) || 0)));
+    if (value <= currentPage) {
+      showToast(`Қазір ${currentPage}-беттесің. Одан әрі бетті жаз.`, 'error');
+      return;
+    }
+    setSaving(true);
+    try {
+      await backend.saveProgress({
+        bookId: book.id,
+        percent: Math.min(100, (value / book.pages) * 100),
+        cfi: null,
+        bookmarks: [],
+      });
+      await refresh();
+      showToast(value >= book.pages ? 'Кітапты оқып шықтың! +10 ұпай' : `${value}-бет белгіленді.`);
+    } catch (caught) {
+      showToast(errorMessage(caught), 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="book-track">
+      <input
+        className="input"
+        type="number"
+        inputMode="numeric"
+        min={1}
+        max={book.pages}
+        value={page}
+        onChange={(event) => setPage(event.target.value)}
+        placeholder="Бет"
+        aria-label={`${book.title}, қай беттесің`}
+      />
+      <small>/ {book.pages}</small>
+      <Button size="sm" loading={saving} disabled={!page} onClick={() => void save()}>
+        Белгілеу
+      </Button>
     </div>
   );
 }

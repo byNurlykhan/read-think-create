@@ -19,13 +19,16 @@ import type {
   LoginClassOption,
   MediaItem,
   NewArticleInput,
+  AdminOverview,
   NewBookInput,
+  NewNoteInput,
   NewMediaInput,
   NewReadingEntryInput,
   NewReviewInput,
   ReactionKind,
   ReadingAnswers,
   ReadingEntry,
+  ReadingNote,
   Review,
   Session,
   StudentProfile,
@@ -96,6 +99,12 @@ function supabaseError(
   } else if (/email not confirmed/.test(text)) {
     message = 'Электрондық поштаңызды растаңыз, содан кейін кіріңіз.';
     code = 'AUTH';
+  } else if (/database error saving new user|signup_closed/.test(text)) {
+    message = 'Жаңа мұғалім тіркеу әзірге жабық. Жүйе иесіне хабарласыңыз.';
+    code = 'FORBIDDEN';
+  } else if (/user is banned/.test(text)) {
+    message = 'Бұл аккаунттың кіруі жабылған. Жүйе иесіне хабарласыңыз.';
+    code = 'FORBIDDEN';
   } else if (/already registered|already been registered/.test(text)) {
     message = 'Бұл поштамен мұғалім тіркелгісі бар. Кіру бөліміне өтіңіз.';
     code = 'VALIDATION';
@@ -335,6 +344,18 @@ function mapArticleRow(row: any): Article {
   };
 }
 
+function mapNoteRow(row: any): ReadingNote {
+  return {
+    id: row.id,
+    classId: row.class_id,
+    studentId: row.student_id,
+    kind: row.kind,
+    bookTitle: row.book_title ?? '',
+    body: row.body ?? '',
+    createdAt: row.created_at,
+  };
+}
+
 function mapProgressRow(row: any): StudentSnapshot['progress'][number] {
   return {
     studentId: row.student_id,
@@ -549,6 +570,7 @@ export class SupabaseBackend implements Backend {
       taskRes,
       responseRes,
       articlesRes,
+      notesRes,
     ] = await Promise.all([
       this.client.from('books').select('*').eq('class_id', classInfo.id),
       this.client.from('reading_entries').select('*').eq('student_id', student.id),
@@ -571,7 +593,9 @@ export class SupabaseBackend implements Backend {
         .eq('week_start', weekStart)
         .maybeSingle(),
       this.client.from('ulan_articles').select('*').eq('student_id', student.id),
+      this.client.from('reading_notes').select('*').eq('student_id', student.id).order('created_at'),
     ]);
+    const noteRows = (take(notesRes, 'Тапсырмаларды жүктеу мүмкін болмады.') ?? []) as any[];
 
     const bookRows = (take(booksRes, 'Кітаптарды жүктеу мүмкін болмады.') ?? []) as any[];
     const entryRows =
@@ -619,6 +643,7 @@ export class SupabaseBackend implements Backend {
       weeklyTask: taskRow ? mapWeeklyTaskRow(taskRow) : null,
       weeklyResponse: responseRow ? mapWeeklyResponseRow(responseRow) : null,
       articles: articleRows.map(mapArticleRow),
+      notes: noteRows.map(mapNoteRow),
     };
   }
 
@@ -659,6 +684,7 @@ export class SupabaseBackend implements Backend {
         weeklyResponses: [],
         articles: [],
         progress: [],
+        notes: [],
       };
     }
 
@@ -673,6 +699,7 @@ export class SupabaseBackend implements Backend {
       tasksRes,
       responsesRes,
       articlesRes,
+      notesRes,
     ] = await Promise.all([
       this.client.from('students').select('*').in('class_id', classIds),
       this.client.from('books').select('*').in('class_id', classIds),
@@ -684,7 +711,9 @@ export class SupabaseBackend implements Backend {
       this.client.from('weekly_tasks').select('*').in('class_id', classIds),
       this.client.from('weekly_responses').select('*').in('class_id', classIds),
       this.client.from('ulan_articles').select('*').in('class_id', classIds),
+      this.client.from('reading_notes').select('*').in('class_id', classIds).order('created_at'),
     ]);
+    const noteRows = (take(notesRes, 'Тапсырмаларды жүктеу мүмкін болмады.') ?? []) as any[];
 
     const studentsRows =
       (take(studentsRes, 'Оқушыларды жүктеу мүмкін болмады.') ?? []) as any[];
@@ -736,27 +765,8 @@ export class SupabaseBackend implements Backend {
       weeklyResponses: responseRows.map(mapWeeklyResponseRow),
       articles: articleRows.map(mapArticleRow),
       progress: progressRows.map(mapProgressRow),
+      notes: noteRows.map(mapNoteRow),
     };
-  }
-
-  async getBookFile(book: Book): Promise<ArrayBuffer> {
-    if (book.staticUrl) {
-      const fileName = book.staticUrl.startsWith('builtin:')
-        ? book.staticUrl.slice('builtin:'.length)
-        : book.staticUrl;
-      const base = import.meta.env.BASE_URL || '/';
-      const response = await fetch(`${base}books/${fileName}`);
-      if (!response.ok) throw new AppError('NOT_FOUND', 'Кітап файлы табылмады.');
-      return response.arrayBuffer();
-    }
-    if (!book.epubPath) {
-      throw new AppError('NOT_FOUND', 'Бұл кітаптың EPUB файлы жоқ.');
-    }
-    const { data, error } = await this.client.storage.from('epubs').download(book.epubPath);
-    if (error || !data) {
-      throw supabaseError(error, 'Кітап файлын жүктеу мүмкін болмады.');
-    }
-    return data.arrayBuffer();
   }
 
   async updateAvatar(avatar: AvatarConfig): Promise<void> {
@@ -1046,6 +1056,85 @@ export class SupabaseBackend implements Backend {
     }
   }
 
+  async deleteStudent(studentId: string): Promise<void> {
+    const { error } = await this.client.from('students').delete().eq('id', studentId);
+    if (error) throw supabaseError(error, 'Оқушыны жою мүмкін болмады.');
+  }
+
+  async addNote(input: NewNoteInput): Promise<void> {
+    const { studentId, classId } = this.currentStudent();
+    const { error } = await this.client.from('reading_notes').insert({
+      class_id: classId,
+      student_id: studentId,
+      kind: input.kind,
+      book_title: input.bookTitle.trim().slice(0, 160),
+      body: input.body.trim(),
+    });
+    if (error) throw supabaseError(error, 'Жазбаны сақтау мүмкін болмады.');
+  }
+
+  async deleteNote(noteId: string): Promise<void> {
+    const { studentId } = this.currentStudent();
+    const { error } = await this.client
+      .from('reading_notes')
+      .delete()
+      .eq('id', noteId)
+      .eq('student_id', studentId);
+    if (error) throw supabaseError(error, 'Жазбаны өшіру мүмкін болмады.');
+  }
+
+  async isAdmin(): Promise<boolean> {
+    const { data, error } = await this.client.rpc('admin_is');
+    if (error) return false;
+    return data === true;
+  }
+
+  async getAdminOverview(): Promise<AdminOverview> {
+    const { data, error } = await this.client.rpc('admin_overview');
+    if (error || !data) throw supabaseError(error, 'Әкімші деректерін жүктеу мүмкін болмады.');
+    const raw = data as any;
+    return {
+      signupOpen: Boolean(raw.signupOpen),
+      totals: {
+        teachers: Number(raw.totals?.teachers ?? 0),
+        classes: Number(raw.totals?.classes ?? 0),
+        students: Number(raw.totals?.students ?? 0),
+        readingEntries: Number(raw.totals?.readingEntries ?? 0),
+        reviews: Number(raw.totals?.reviews ?? 0),
+        notes: Number(raw.totals?.notes ?? 0),
+        finishedBooks: Number(raw.totals?.finishedBooks ?? 0),
+      },
+      teachers: ((raw.teachers ?? []) as any[]).map((t) => ({
+        id: t.id,
+        email: t.email ?? '',
+        name: t.name ?? '',
+        createdAt: t.createdAt,
+        lastSignInAt: t.lastSignInAt ?? null,
+        blocked: Boolean(t.blocked),
+        classCount: Number(t.classCount ?? 0),
+        studentCount: Number(t.studentCount ?? 0),
+      })),
+    };
+  }
+
+  async adminSetTeacherBlocked(userId: string, blocked: boolean): Promise<void> {
+    const { error } = await this.client.rpc('admin_set_teacher_blocked', {
+      p_user_id: userId,
+      p_blocked: blocked,
+    });
+    if (error) throw supabaseError(error, 'Мұғалімнің кіруін өзгерту мүмкін болмады.');
+  }
+
+  async adminDeleteTeacher(userId: string): Promise<void> {
+    const { error } = await this.client.rpc('admin_delete_teacher', { p_user_id: userId });
+    if (error) throw supabaseError(error, 'Мұғалімді өшіру мүмкін болмады.');
+  }
+
+  async adminSetSignupOpen(open: boolean): Promise<void> {
+    const { error } = await this.client.rpc('admin_set_signup_open', { p_open: open });
+    if (error) throw supabaseError(error, 'Тіркелу баптауын өзгерту мүмкін болмады.');
+  }
+
   async setStudentBlocked(studentId: string, blocked: boolean): Promise<void> {
     const { error } = await this.client
       .from('students')
@@ -1116,11 +1205,6 @@ export class SupabaseBackend implements Backend {
     if (userError || !userData.user) {
       throw new AppError('AUTH', 'Мұғалім сессиясы табылмады.');
     }
-    const path = `${input.classId}/${randomId()}.epub`;
-    const { error: uploadError } = await this.client.storage
-      .from('epubs')
-      .upload(path, input.file, { contentType: 'application/epub+zip', upsert: false });
-    if (uploadError) throw supabaseError(uploadError, 'EPUB файлын жүктеу мүмкін болмады.');
     const nameCode = Array.from(input.title).reduce((sum, char) => sum + char.charCodeAt(0), 0);
     const { error } = await this.client.from('books').insert({
       class_id: input.classId,
@@ -1130,13 +1214,10 @@ export class SupabaseBackend implements Backend {
       genre: input.genre,
       description: input.description,
       cover_color: COVER_COLORS[nameCode % COVER_COLORS.length],
-      epub_path: path,
+      epub_path: null,
       created_by: userData.user.id,
     });
-    if (error) {
-      await this.client.storage.from('epubs').remove([path]);
-      throw supabaseError(error, 'Кітапты кітапханаға қосу мүмкін болмады.');
-    }
+    if (error) throw supabaseError(error, 'Кітапты тізімге қосу мүмкін болмады.');
   }
 
   async deleteBook(bookId: string): Promise<void> {
@@ -1149,8 +1230,5 @@ export class SupabaseBackend implements Backend {
     if (!book) throw new AppError('NOT_FOUND', 'Кітап табылмады.');
     const { error } = await this.client.from('books').delete().eq('id', bookId);
     if (error) throw supabaseError(error, 'Кітапты жою мүмкін болмады.');
-    if (book.epub_path && !String(book.epub_path).startsWith('builtin:')) {
-      await this.client.storage.from('epubs').remove([book.epub_path]);
-    }
   }
 }

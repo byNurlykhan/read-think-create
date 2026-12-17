@@ -1167,3 +1167,59 @@
   color: var(--brand-700);
   font-weight: 800;
 }
+
+.teacher-student-notes {
+  flex: 1 0 100%;
+  margin-top: 4px;
+  font-size: 0.92rem;
+}
+.teacher-student-notes summary {
+  cursor: pointer;
+  color: var(--brand-700, #1d4ed8);
+  font-weight: 600;
+}
+.teacher-student-notes ul {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.teacher-student-notes li {
+  background: var(--surface-2, #f6f7fb);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.teacher-student-notes li p {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+}
+.teacher-student-table__row { flex-wrap: wrap; }
+
+/* Әкімші беті */
+.admin-page { display: grid; gap: 18px; }
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.admin-stat { display: grid; gap: 4px; padding: 16px; }
+.admin-stat strong { font-size: 1.8rem; line-height: 1; }
+.admin-stat span { color: var(--muted, #667085); font-size: 0.9rem; }
+.admin-teachers { display: grid; gap: 10px; }
+.admin-teacher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border: 1px solid #e6e9f3;
+  border-radius: 16px;
+}
+.admin-teacher.is-blocked { background: #f7f8fc; }
+.admin-teacher__main { display: grid; gap: 2px; min-width: 220px; flex: 1; }
+.admin-teacher__main strong { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.admin-teacher__main span { color: var(--muted, #667085); }
+.admin-teacher__main small { color: var(--muted, #667085); }
+.admin-teacher__actions { display: flex; gap: 8px; }

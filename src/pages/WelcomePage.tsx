@@ -8,7 +8,7 @@ const FEATURES: { icon: IconName; title: string; text: string }[] = [
   {
     icon: 'bookOpen',
     title: 'Оқы',
-    text: 'Ішкі кітапханада EPUB кітаптарды ыңғайлы оқы.',
+    text: 'Қағаз кітапты оқы да, қай бетке жеткеніңді осында белгіле.',
   },
   {
     icon: 'pen',

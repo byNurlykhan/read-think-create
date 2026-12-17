@@ -1,11 +1,12 @@
 import type {
   AvatarConfig,
-  Book,
   Bookmark,
   DailyLogInput,
   LoginClassOption,
   NewArticleInput,
+  AdminOverview,
   NewBookInput,
+  NewNoteInput,
   NewMediaInput,
   NewReadingEntryInput,
   NewReviewInput,
@@ -37,7 +38,6 @@ export interface Backend {
 
   getStudentSnapshot(): Promise<StudentSnapshot>;
   getTeacherSnapshot(): Promise<TeacherSnapshot>;
-  getBookFile(book: Book): Promise<ArrayBuffer>;
   updateAvatar(avatar: AvatarConfig): Promise<void>;
   saveDailyLog(input: DailyLogInput): Promise<void>;
   addReadingSession(minutes: number, pages: number): Promise<void>;
@@ -57,11 +57,14 @@ export interface Backend {
   toggleHabitCheck(habitId: string, date: string): Promise<void>;
   submitArticle(input: NewArticleInput): Promise<void>;
   markArticleSubmittedToUlan(articleId: string): Promise<void>;
+  addNote(input: NewNoteInput): Promise<void>;
+  deleteNote(noteId: string): Promise<void>;
 
   createClass(name: string, code: string, goalBooks?: number): Promise<string>;
   setClassCode(classId: string, code: string): Promise<void>;
   addStudent(classId: string, fullName: string): Promise<void>;
   setStudentBlocked(studentId: string, blocked: boolean): Promise<void>;
+  deleteStudent(studentId: string): Promise<void>;
   setClassGoal(classId: string, goalBooks: number): Promise<void>;
   setWeeklyTask(classId: string, prompt: string): Promise<void>;
   setReviewStatus(id: string, status: ReviewDecision): Promise<void>;
@@ -70,4 +73,10 @@ export interface Backend {
   setArticleStatus(id: string, status: ReviewDecision): Promise<void>;
   addBook(input: NewBookInput): Promise<void>;
   deleteBook(bookId: string): Promise<void>;
+
+  isAdmin(): Promise<boolean>;
+  getAdminOverview(): Promise<AdminOverview>;
+  adminSetTeacherBlocked(userId: string, blocked: boolean): Promise<void>;
+  adminDeleteTeacher(userId: string): Promise<void>;
+  adminSetSignupOpen(open: boolean): Promise<void>;
 }

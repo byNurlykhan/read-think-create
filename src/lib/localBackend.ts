@@ -12,24 +12,22 @@ import { AppError } from './errors';
 import { blobToDataUrl } from './image';
 import { buildReactions, validateAvatar, xpForBook, xpForDailyPages, xpForReview } from './progress';
 import {
-  deleteEpubBlob,
-  getEpubBlob,
   getMediaBlob,
   loadStoredState,
-  putEpubBlob,
   putMediaBlob,
   saveStoredState,
 } from './localStore';
 import { createSeed } from './seed';
 import type {
   AvatarConfig,
-  Book,
   Bookmark,
   ClassInfo,
   DailyLogInput,
   LoginClassOption,
   NewArticleInput,
+  AdminOverview,
   NewBookInput,
+  NewNoteInput,
   NewMediaInput,
   NewReadingEntryInput,
   NewReviewInput,
@@ -413,6 +411,7 @@ export class LocalBackend implements Backend {
         media,
         dailyLogs: state.dailyLogs.filter((log) => log.studentId === student.id),
         habits: state.habits.filter((habit) => habit.studentId === student.id),
+        notes: (state.notes ?? []).filter((note) => note.studentId === student.id),
         habitChecks: state.habitChecks.filter((check) => check.studentId === student.id),
         progress: state.progress.filter((item) => item.studentId === student.id),
         weeklyTask:
@@ -453,28 +452,9 @@ export class LocalBackend implements Backend {
         progress: state.progress.filter((item) =>
           state.books.some((book) => book.id === item.bookId && classIds.has(book.classId)),
         ),
+        notes: (state.notes ?? []).filter((item) => classIds.has(item.classId)),
       };
     });
-  }
-
-  async getBookFile(book: Book): Promise<ArrayBuffer> {
-    if (book.staticUrl) {
-      const fileName = book.staticUrl.startsWith('builtin:')
-        ? book.staticUrl.slice('builtin:'.length)
-        : book.staticUrl;
-      const base = import.meta.env.BASE_URL || '/';
-      const response = await fetch(`${base}books/${fileName}`);
-      if (!response.ok) {
-        throw new AppError('NOT_FOUND', 'Кітап файлы табылмады.');
-      }
-      return response.arrayBuffer();
-    }
-    if (!book.epubPath) {
-      throw new AppError('NOT_FOUND', 'Бұл кітаптың EPUB файлы жоқ.');
-    }
-    const blob = await getEpubBlob(book.epubPath);
-    if (!blob) throw new AppError('NOT_FOUND', 'Кітап файлы сақтау орнынан табылмады.');
-    return blob.arrayBuffer();
   }
 
   async updateAvatar(avatar: AvatarConfig): Promise<void> {
@@ -949,6 +929,79 @@ export class LocalBackend implements Backend {
     });
   }
 
+  async deleteStudent(studentId: string): Promise<void> {
+    await this.enqueue(async () => {
+      const { student } = this.classStudent(studentId);
+      const state = this.requireState();
+      const id = student.id;
+      state.students = state.students.filter((item) => item.id !== id);
+      state.readingEntries = state.readingEntries.filter((item) => item.studentId !== id);
+      state.reviews = state.reviews.filter((item) => item.studentId !== id);
+      state.reviewReactions = state.reviewReactions.filter((item) => item.studentId !== id);
+      state.media = state.media.filter((item) => item.studentId !== id);
+      state.dailyLogs = state.dailyLogs.filter((item) => item.studentId !== id);
+      state.habits = state.habits.filter((item) => item.studentId !== id);
+      state.habitChecks = state.habitChecks.filter((item) => item.studentId !== id);
+      state.weeklyResponses = state.weeklyResponses.filter((item) => item.studentId !== id);
+      state.articles = state.articles.filter((item) => item.studentId !== id);
+      state.progress = state.progress.filter((item) => item.studentId !== id);
+      state.notes = (state.notes ?? []).filter((item) => item.studentId !== id);
+      await saveStoredState(state);
+    });
+  }
+
+  async addNote(input: NewNoteInput): Promise<void> {
+    await this.enqueue(async () => {
+      const { student } = this.requireStudent();
+      const state = this.requireState();
+      const body = ensureText(input.body, 'Жазба', 3, 1500);
+      const bookTitle = input.bookTitle.trim().slice(0, 160);
+      state.notes = state.notes ?? [];
+      state.notes.push({
+        id: randomId(),
+        classId: student.classId,
+        studentId: student.id,
+        kind: input.kind,
+        bookTitle,
+        body,
+        createdAt: nowIso(),
+      });
+      student.xp += 1;
+      await saveStoredState(state);
+    });
+  }
+
+  async deleteNote(noteId: string): Promise<void> {
+    await this.enqueue(async () => {
+      const { student } = this.requireStudent();
+      const state = this.requireState();
+      state.notes = (state.notes ?? []).filter(
+        (item) => !(item.id === noteId && item.studentId === student.id),
+      );
+      await saveStoredState(state);
+    });
+  }
+
+  async isAdmin(): Promise<boolean> {
+    return false;
+  }
+
+  async getAdminOverview(): Promise<AdminOverview> {
+    throw new AppError('FORBIDDEN', 'Әкімші беті демо режимде жұмыс істемейді.');
+  }
+
+  async adminSetTeacherBlocked(): Promise<void> {
+    throw new AppError('FORBIDDEN', 'Әкімші беті демо режимде жұмыс істемейді.');
+  }
+
+  async adminDeleteTeacher(): Promise<void> {
+    throw new AppError('FORBIDDEN', 'Әкімші беті демо режимде жұмыс істемейді.');
+  }
+
+  async adminSetSignupOpen(): Promise<void> {
+    throw new AppError('FORBIDDEN', 'Әкімші беті демо режимде жұмыс істемейді.');
+  }
+
   async setStudentBlocked(studentId: string, blocked: boolean): Promise<void> {
     await this.enqueue(async () => {
       const { student } = this.classStudent(studentId);
@@ -1067,14 +1120,7 @@ export class LocalBackend implements Backend {
       const pages = ensureInt(input.pages, 'Бет саны', 1, 5000);
       if (!VALID_GENRES.has(input.genre)) throw new AppError('VALIDATION', 'Жанрды таңдаңыз.');
       const description = input.description.trim().slice(0, 700);
-      if (!input.file.name.toLowerCase().endsWith('.epub')) {
-        throw new AppError('VALIDATION', 'Тек .epub кітап файлдарын жүктеуге болады.');
-      }
-      if (input.file.size > 60 * 1024 * 1024) {
-        throw new AppError('VALIDATION', 'EPUB файлы 60 МБ-тан аспауы керек.');
-      }
       const id = randomId();
-      await putEpubBlob(id, input.file);
       const nameCode = Array.from(title).reduce((sum, char) => sum + char.charCodeAt(0), 0);
       state.books.push({
         id,
@@ -1085,7 +1131,7 @@ export class LocalBackend implements Backend {
         genre: input.genre,
         description,
         coverColor: COVER_COLORS[nameCode % COVER_COLORS.length],
-        epubPath: id,
+        epubPath: null,
         staticUrl: null,
         createdAt: nowIso(),
       });
@@ -1105,7 +1151,6 @@ export class LocalBackend implements Backend {
       state.reviews = state.reviews.map((review) =>
         review.bookId === bookId ? { ...review, bookId: null } : review,
       );
-      if (book.epubPath) await deleteEpubBlob(book.epubPath);
       await saveStoredState(state);
     });
   }

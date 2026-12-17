@@ -308,7 +308,7 @@ export async function createSeed(): Promise<SeedResult> {
         'Алтынсариннің балаларға арнап жазған бес қысқа әңгімесі. Ақсақ құмырсқа, ескі таға, қисық өскен ағаш. Кішкентай нәрседен үлкен сабақ шығады. Мәтін kazneb.kz кітапханасындағы басылымнан алынды.',
       coverColor: '#0F766E',
       epubPath: null,
-      staticUrl: 'builtin:taza-bulak.epub',
+      staticUrl: null,
       createdAt: isoDaysAgo(30, 9),
     },
     {
@@ -322,7 +322,7 @@ export async function createSeed(): Promise<SeedResult> {
         'Абайдың екі өлеңі. Бірінде жүйрік аттың келбеті, екіншісінде қансонарда аңға шыққан бүркітші. Мәтін kazneb.kz кітапханасындағы 1974 жылғы басылымнан алынды.',
       coverColor: '#C2410C',
       epubPath: null,
-      staticUrl: 'builtin:attyn-syny.epub',
+      staticUrl: null,
       createdAt: isoDaysAgo(30, 9),
     },
   ];

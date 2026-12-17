@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { GuardedTextarea } from '../components/GuardedTextarea';
 import { Icon } from '../components/Icon';
@@ -17,10 +17,11 @@ export function PhysicalBookPage() {
   const { refresh } = useStudentData();
   const { showToast } = useToast();
   const navigate = useNavigate();
-  const [title, setTitle] = useState('');
-  const [author, setAuthor] = useState('');
-  const [pages, setPages] = useState(0);
-  const [genre, setGenre] = useState<GenreId>('story');
+  const [params] = useSearchParams();
+  const [title, setTitle] = useState(params.get('title') ?? '');
+  const [author, setAuthor] = useState(params.get('author') ?? '');
+  const [pages, setPages] = useState(Number(params.get('pages')) || 0);
+  const [genre, setGenre] = useState<GenreId>((params.get('genre') as GenreId) || 'story');
   const [answers, setAnswers] = useState<ReadingAnswers>({
     hero: '',
     favoriteMoment: '',
@@ -66,7 +67,7 @@ export function PhysicalBookPage() {
     <div className="narrow-page">
       <PageHeader
         backTo="/library"
-        title="Физикалық кітап туралы"
+        title="Оқыған кітабым"
         subtitle="Қағаз кітап оқыдың ба? Ол туралы қысқаша жазып, үш сұраққа жауап бер."
         eyebrow="Оқырман күнделігі"
       />
