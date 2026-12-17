@@ -46,8 +46,9 @@ jobs:
         run: pnpm build
         env:
           VITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          # Ашық (anon) кілт браузерге арналған, деректерді RLS қорғайды.
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://koftrtkadawcobetwdnr.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtvZnRydGthZGF3Y29iZXR3ZG5yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDAwMzEsImV4cCI6MjExMzA3NjAzMX0.bfjD6KGBw-RYrM4hkMFIBTB2-AOSvPl96Q5F82UtSRY' }}
           VITE_ULAN_WEBHOOK_URL: ${{ secrets.VITE_ULAN_WEBHOOK_URL }}
           VITE_ULAN_WEBHOOK_TOKEN: ${{ secrets.VITE_ULAN_WEBHOOK_TOKEN }}
           VITE_SCHOOL_NAME: ${{ secrets.VITE_SCHOOL_NAME }}

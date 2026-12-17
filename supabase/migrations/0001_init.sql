@@ -3,6 +3,9 @@
 -- Supabase (PostgreSQL) schema, security and storage
 -- ============================================================
 
+
+-- SQL функциялары өзінен кейін жасалатын кестелерге сілтейді.
+set check_function_bodies = off;
 create schema if not exists extensions;
 create extension if not exists pgcrypto with schema extensions;
 
