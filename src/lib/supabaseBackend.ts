@@ -179,7 +179,8 @@ function mapBookRow(row: any): Book {
     description: row.description ?? '',
     coverColor: row.cover_color ?? '#2F54EB',
     epubPath: row.epub_path,
-    staticUrl: null,
+    // Сайтпен бірге келетін kazneb кітаптары «builtin:» деп белгіленеді.
+    staticUrl: typeof row.epub_path === 'string' && row.epub_path.startsWith('builtin:') ? row.epub_path : null,
     createdAt: row.created_at,
   };
 }
@@ -1148,7 +1149,7 @@ export class SupabaseBackend implements Backend {
     if (!book) throw new AppError('NOT_FOUND', 'Кітап табылмады.');
     const { error } = await this.client.from('books').delete().eq('id', bookId);
     if (error) throw supabaseError(error, 'Кітапты жою мүмкін болмады.');
-    if (book.epub_path) {
+    if (book.epub_path && !String(book.epub_path).startsWith('builtin:')) {
       await this.client.storage.from('epubs').remove([book.epub_path]);
     }
   }
