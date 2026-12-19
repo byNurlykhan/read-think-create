@@ -821,8 +821,8 @@
   .bottom-nav__item {
     padding: 8px 1px 7px;
     border-radius: 23px;
-    font-size: 15px;
-    letter-spacing: -0.035em;
+    font-size: 12px;
+    letter-spacing: -0.02em;
   }
 
   .bottom-nav__item .icon {
@@ -1174,8 +1174,8 @@
   }
 
   .bottom-nav__item {
-    font-size: 15px;
-    letter-spacing: -0.045em;
+    font-size: 11px;
+    letter-spacing: -0.03em;
   }
 
   .topbar__inner {
@@ -1209,4 +1209,10 @@
   .dialog-actions .btn {
     width: 100%;
   }
+}
+
+.bottom-nav__item span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
