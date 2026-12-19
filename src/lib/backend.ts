@@ -7,6 +7,8 @@ import type {
   AdminOverview,
   NewBookInput,
   NewNoteInput,
+  QuizResult,
+  SaveQuizInput,
   NewMediaInput,
   NewReadingEntryInput,
   NewReviewInput,
@@ -59,6 +61,7 @@ export interface Backend {
   markArticleSubmittedToUlan(articleId: string): Promise<void>;
   addNote(input: NewNoteInput): Promise<void>;
   deleteNote(noteId: string): Promise<void>;
+  submitQuiz(quizId: string, answers: number[]): Promise<QuizResult>;
 
   createClass(name: string, code: string, goalBooks?: number): Promise<string>;
   setClassCode(classId: string, code: string): Promise<void>;
@@ -73,6 +76,8 @@ export interface Backend {
   setArticleStatus(id: string, status: ReviewDecision): Promise<void>;
   addBook(input: NewBookInput): Promise<void>;
   deleteBook(bookId: string): Promise<void>;
+  saveQuiz(input: SaveQuizInput): Promise<void>;
+  deleteQuiz(quizId: string): Promise<void>;
 
   isAdmin(): Promise<boolean>;
   getAdminOverview(): Promise<AdminOverview>;

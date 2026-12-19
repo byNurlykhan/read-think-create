@@ -25,6 +25,8 @@ import { PhysicalBookPage } from './pages/PhysicalBookPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { ReviewComposerPage } from './pages/ReviewComposerPage';
 import { TasksPage } from './pages/TasksPage';
+import { QuizPage } from './pages/QuizPage';
+import { TeacherQuizzesPage } from './pages/TeacherQuizzesPage';
 import { AdminPage } from './pages/AdminPage';
 import { StudentLoginPage } from './pages/StudentLoginPage';
 import { TeacherDashboardPage } from './pages/TeacherDashboardPage';
@@ -109,6 +111,7 @@ function AppRoutes() {
               <Route path="/review/new" element={<ReviewComposerPage />} />
               <Route path="/books/new" element={<PhysicalBookPage />} />
               <Route path="/tasks" element={<TasksPage />} />
+              <Route path="/quiz/:quizId" element={<QuizPage />} />
               <Route path="/read/:bookId" element={<Navigate to="/library" replace />} />
               <Route path="/diary" element={<DiaryPage />} />
               <Route path="/avatar" element={<AvatarBuilderPage />} />
@@ -124,6 +127,7 @@ function AppRoutes() {
               <Route path="library" element={<TeacherLibraryPage />} />
               <Route path="reports" element={<TeacherReportsPage />} />
               <Route path="admin" element={<AdminPage />} />
+              <Route path="quizzes" element={<TeacherQuizzesPage />} />
             </Route>
           </Route>
 

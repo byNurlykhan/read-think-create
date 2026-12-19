@@ -10,6 +10,8 @@ import type {
   ReactionKind,
   ReadingEntry,
   ReadingNote,
+  Quiz,
+  QuizAttempt,
   Review,
   StudentProfile,
   WeeklyResponse,
@@ -58,6 +60,8 @@ export interface LocalState {
   articles: Article[];
   progress: BookProgress[];
   notes?: ReadingNote[];
+  quizzes?: Quiz[];
+  quizAttempts?: QuizAttempt[];
 }
 
 export interface LocalSession {

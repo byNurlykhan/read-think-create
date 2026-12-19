@@ -37,7 +37,7 @@ import { useStudentData } from '../state/StudentDataContext';
 
 const QUICK_ACTIONS: { to: string; label: string; hint: string; icon: IconName; tone: string }[] = [
   { to: '/review/new', label: 'Пікір жазу', hint: 'Оқығаның туралы ойлан', icon: 'pen', tone: 'blue' },
-  { to: '/gallery/upload', label: 'Сурет жүктеу', hint: 'Шығармаңды бөліс', icon: 'camera', tone: 'amber' },
+  { to: '/tasks', label: 'Тапсырмалар', hint: 'Read, Think, Create', icon: 'bulb', tone: 'amber' },
   { to: '/feed', label: 'Сынып лентасы', hint: 'Достарыңның пікірлері', icon: 'message', tone: 'lavender' },
   { to: '/ulan', label: 'Ұлан газеті', hint: 'Мақала жібер', icon: 'feather', tone: 'green' },
 ];

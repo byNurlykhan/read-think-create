@@ -5,6 +5,7 @@ import { qyzylordaDateKey, startOfWeekKey } from './date';
 import { AppError } from './errors';
 import { buildReactions } from './progress';
 import { getSupabaseClient } from './supabaseClient';
+import { cleanQuizInput } from './quiz';
 import type {
   Article,
   AvatarConfig,
@@ -22,6 +23,10 @@ import type {
   AdminOverview,
   NewBookInput,
   NewNoteInput,
+  Quiz,
+  QuizAttempt,
+  QuizResult,
+  SaveQuizInput,
   NewMediaInput,
   NewReadingEntryInput,
   NewReviewInput,
@@ -356,6 +361,37 @@ function mapNoteRow(row: any): ReadingNote {
   };
 }
 
+function mapQuiz(raw: any): Quiz {
+  const questions = Array.isArray(raw.questions) ? raw.questions : [];
+  return {
+    id: raw.id,
+    classId: raw.class_id ?? raw.classId,
+    title: raw.title ?? '',
+    bookTitle: raw.book_title ?? raw.bookTitle ?? '',
+    questions: questions.map((item: any) => ({
+      text: String(item?.text ?? ''),
+      options: Array.isArray(item?.options) ? item.options.map(String) : [],
+      ...(typeof item?.correct === 'number' ? { correct: item.correct } : {}),
+    })),
+    createdAt: raw.created_at ?? raw.createdAt,
+    updatedAt: raw.updated_at ?? raw.updatedAt,
+  };
+}
+
+function mapAttemptRow(row: any): QuizAttempt {
+  return {
+    id: row.id,
+    quizId: row.quiz_id,
+    classId: row.class_id,
+    studentId: row.student_id,
+    answers: Array.isArray(row.answers) ? row.answers.map(Number) : [],
+    score: Number(row.score ?? 0),
+    total: Number(row.total ?? 0),
+    xpAwarded: Number(row.xp_awarded ?? 0),
+    createdAt: row.created_at,
+  };
+}
+
 function mapProgressRow(row: any): StudentSnapshot['progress'][number] {
   return {
     studentId: row.student_id,
@@ -571,6 +607,8 @@ export class SupabaseBackend implements Backend {
       responseRes,
       articlesRes,
       notesRes,
+      quizzesRes,
+      attemptsRes,
     ] = await Promise.all([
       this.client.from('books').select('*').eq('class_id', classInfo.id),
       this.client.from('reading_entries').select('*').eq('student_id', student.id),
@@ -594,7 +632,11 @@ export class SupabaseBackend implements Backend {
         .maybeSingle(),
       this.client.from('ulan_articles').select('*').eq('student_id', student.id),
       this.client.from('reading_notes').select('*').eq('student_id', student.id).order('created_at'),
+      this.client.rpc('student_quizzes'),
+      this.client.from('quiz_attempts').select('*').eq('student_id', student.id).order('created_at'),
     ]);
+    const quizRows = (take(quizzesRes as any, 'Тесттерді жүктеу мүмкін болмады.') ?? []) as any[];
+    const attemptRows = (take(attemptsRes, 'Тест нәтижелерін жүктеу мүмкін болмады.') ?? []) as any[];
     const noteRows = (take(notesRes, 'Тапсырмаларды жүктеу мүмкін болмады.') ?? []) as any[];
 
     const bookRows = (take(booksRes, 'Кітаптарды жүктеу мүмкін болмады.') ?? []) as any[];
@@ -644,6 +686,8 @@ export class SupabaseBackend implements Backend {
       weeklyResponse: responseRow ? mapWeeklyResponseRow(responseRow) : null,
       articles: articleRows.map(mapArticleRow),
       notes: noteRows.map(mapNoteRow),
+      quizzes: quizRows.map(mapQuiz),
+      quizAttempts: attemptRows.map(mapAttemptRow),
     };
   }
 
@@ -685,6 +729,8 @@ export class SupabaseBackend implements Backend {
         articles: [],
         progress: [],
         notes: [],
+        quizzes: [],
+        quizAttempts: [],
       };
     }
 
@@ -700,6 +746,8 @@ export class SupabaseBackend implements Backend {
       responsesRes,
       articlesRes,
       notesRes,
+      quizzesRes,
+      attemptsRes,
     ] = await Promise.all([
       this.client.from('students').select('*').in('class_id', classIds),
       this.client.from('books').select('*').in('class_id', classIds),
@@ -712,7 +760,11 @@ export class SupabaseBackend implements Backend {
       this.client.from('weekly_responses').select('*').in('class_id', classIds),
       this.client.from('ulan_articles').select('*').in('class_id', classIds),
       this.client.from('reading_notes').select('*').in('class_id', classIds).order('created_at'),
+      this.client.from('quizzes').select('*').in('class_id', classIds).order('created_at'),
+      this.client.from('quiz_attempts').select('*').in('class_id', classIds).order('created_at'),
     ]);
+    const quizRows = (take(quizzesRes, 'Тесттерді жүктеу мүмкін болмады.') ?? []) as any[];
+    const attemptRows = (take(attemptsRes, 'Тест нәтижелерін жүктеу мүмкін болмады.') ?? []) as any[];
     const noteRows = (take(notesRes, 'Тапсырмаларды жүктеу мүмкін болмады.') ?? []) as any[];
 
     const studentsRows =
@@ -766,6 +818,8 @@ export class SupabaseBackend implements Backend {
       articles: articleRows.map(mapArticleRow),
       progress: progressRows.map(mapProgressRow),
       notes: noteRows.map(mapNoteRow),
+      quizzes: quizRows.map(mapQuiz),
+      quizAttempts: attemptRows.map(mapAttemptRow),
     };
   }
 
@@ -1081,6 +1135,36 @@ export class SupabaseBackend implements Backend {
       .eq('id', noteId)
       .eq('student_id', studentId);
     if (error) throw supabaseError(error, 'Жазбаны өшіру мүмкін болмады.');
+  }
+
+  async submitQuiz(quizId: string, answers: number[]): Promise<QuizResult> {
+    const { data, error } = await this.client.rpc('submit_quiz', {
+      p_quiz_id: quizId,
+      p_answers: answers,
+    });
+    if (error || !data) throw supabaseError(error, 'Тестті жіберу мүмкін болмады.');
+    const raw = data as any;
+    return { score: Number(raw.score ?? 0), total: Number(raw.total ?? 0), xp: Number(raw.xp ?? 0) };
+  }
+
+  async saveQuiz(input: SaveQuizInput): Promise<void> {
+    const clean = cleanQuizInput(input);
+    const row = {
+      class_id: clean.classId,
+      title: clean.title,
+      book_title: clean.bookTitle,
+      questions: clean.questions,
+      updated_at: new Date().toISOString(),
+    };
+    const { error } = clean.id
+      ? await this.client.from('quizzes').update(row).eq('id', clean.id)
+      : await this.client.from('quizzes').insert(row);
+    if (error) throw supabaseError(error, 'Тестті сақтау мүмкін болмады.');
+  }
+
+  async deleteQuiz(quizId: string): Promise<void> {
+    const { error } = await this.client.from('quizzes').delete().eq('id', quizId);
+    if (error) throw supabaseError(error, 'Тестті өшіру мүмкін болмады.');
   }
 
   async isAdmin(): Promise<boolean> {

@@ -18,6 +18,7 @@ import {
   saveStoredState,
 } from './localStore';
 import { createSeed } from './seed';
+import { cleanQuizInput } from './quiz';
 import type {
   AvatarConfig,
   Bookmark,
@@ -28,6 +29,8 @@ import type {
   AdminOverview,
   NewBookInput,
   NewNoteInput,
+  QuizResult,
+  SaveQuizInput,
   NewMediaInput,
   NewReadingEntryInput,
   NewReviewInput,
@@ -412,6 +415,13 @@ export class LocalBackend implements Backend {
         dailyLogs: state.dailyLogs.filter((log) => log.studentId === student.id),
         habits: state.habits.filter((habit) => habit.studentId === student.id),
         notes: (state.notes ?? []).filter((note) => note.studentId === student.id),
+        quizzes: (state.quizzes ?? [])
+          .filter((quiz) => quiz.classId === student.classId)
+          .map((quiz) => ({
+            ...quiz,
+            questions: quiz.questions.map(({ text, options }) => ({ text, options })),
+          })),
+        quizAttempts: (state.quizAttempts ?? []).filter((item) => item.studentId === student.id),
         habitChecks: state.habitChecks.filter((check) => check.studentId === student.id),
         progress: state.progress.filter((item) => item.studentId === student.id),
         weeklyTask:
@@ -453,6 +463,8 @@ export class LocalBackend implements Backend {
           state.books.some((book) => book.id === item.bookId && classIds.has(book.classId)),
         ),
         notes: (state.notes ?? []).filter((item) => classIds.has(item.classId)),
+        quizzes: (state.quizzes ?? []).filter((item) => classIds.has(item.classId)),
+        quizAttempts: (state.quizAttempts ?? []).filter((item) => classIds.has(item.classId)),
       };
     });
   }
@@ -978,6 +990,76 @@ export class LocalBackend implements Backend {
       state.notes = (state.notes ?? []).filter(
         (item) => !(item.id === noteId && item.studentId === student.id),
       );
+      await saveStoredState(state);
+    });
+  }
+
+  async submitQuiz(quizId: string, answers: number[]): Promise<QuizResult> {
+    return this.enqueue(async () => {
+      const { student } = this.requireStudent();
+      const state = this.requireState();
+      const quiz = (state.quizzes ?? []).find(
+        (item) => item.id === quizId && item.classId === student.classId,
+      );
+      if (!quiz) throw new AppError('NOT_FOUND', 'Тест табылмады.');
+      const score = quiz.questions.filter((question, index) => answers[index] === question.correct).length;
+      state.quizAttempts = state.quizAttempts ?? [];
+      const first = !state.quizAttempts.some(
+        (item) => item.quizId === quizId && item.studentId === student.id,
+      );
+      const xp = first ? score : 0;
+      student.xp += xp;
+      state.quizAttempts.push({
+        id: randomId(),
+        quizId,
+        classId: student.classId,
+        studentId: student.id,
+        answers,
+        score,
+        total: quiz.questions.length,
+        xpAwarded: xp,
+        createdAt: nowIso(),
+      });
+      await saveStoredState(state);
+      return { score, total: quiz.questions.length, xp };
+    });
+  }
+
+  async saveQuiz(input: SaveQuizInput): Promise<void> {
+    await this.enqueue(async () => {
+      this.requireOwnedClass(input.classId);
+      const state = this.requireState();
+      const clean = cleanQuizInput(input);
+      state.quizzes = state.quizzes ?? [];
+      const existing = clean.id ? state.quizzes.find((item) => item.id === clean.id) : undefined;
+      if (existing) {
+        existing.title = clean.title;
+        existing.bookTitle = clean.bookTitle;
+        existing.questions = clean.questions;
+        existing.updatedAt = nowIso();
+      } else {
+        state.quizzes.push({
+          id: randomId(),
+          classId: clean.classId,
+          title: clean.title,
+          bookTitle: clean.bookTitle,
+          questions: clean.questions,
+          createdAt: nowIso(),
+          updatedAt: nowIso(),
+        });
+      }
+      await saveStoredState(state);
+    });
+  }
+
+  async deleteQuiz(quizId: string): Promise<void> {
+    await this.enqueue(async () => {
+      const state = this.requireState();
+      const quiz = (state.quizzes ?? []).find((item) => item.id === quizId);
+      if (!quiz) throw new AppError('NOT_FOUND', 'Тест табылмады.');
+      this.requireOwnedClass(quiz.classId);
+      state.quizzes = (state.quizzes ?? []).filter((item) => item.id !== quizId);
+      state.quizAttempts = (state.quizAttempts ?? []).filter((item) => item.quizId !== quizId);
       await saveStoredState(state);
     });
   }

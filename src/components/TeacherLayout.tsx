@@ -15,6 +15,7 @@ const NAV_ITEMS: { to: string; label: string; icon: IconName; end?: boolean }[] 
   { to: '/teacher/moderation', label: 'Тексеру', icon: 'shield' },
   { to: '/teacher/students', label: 'Оқушылар', icon: 'users' },
   { to: '/teacher/library', label: 'Кітапхана', icon: 'library' },
+  { to: '/teacher/quizzes', label: 'Тест', icon: 'checkCircle' },
   { to: '/teacher/reports', label: 'Есептер', icon: 'chart' },
 ];
 

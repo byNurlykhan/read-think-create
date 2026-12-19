@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { GuardedTextarea } from '../components/GuardedTextarea';
 import { Icon } from '../components/Icon';
@@ -6,10 +7,16 @@ import { useToast } from '../components/Toast';
 import { Card, PageHeader, ProgressBar } from '../components/ui';
 import { formatDateKey, localDateKey } from '../lib/date';
 import { errorMessage } from '../lib/errors';
-import { NOTE_TASKS, type NoteTask } from '../lib/tasks';
+import { NOTE_TASKS, type NoteTask, type TaskBlock } from '../lib/tasks';
 import type { NoteKind } from '../lib/types';
 import { useAuth } from '../state/AuthContext';
 import { useStudentData } from '../state/StudentDataContext';
+
+const BLOCKS: { id: TaskBlock; title: string; lead: string; tone: string }[] = [
+  { id: 'read', title: 'Read', lead: 'Оқы да, кітаптың ішіне үңіл', tone: 'blue' },
+  { id: 'think', title: 'Think', lead: 'Оқығаның туралы ойлан', tone: 'amber' },
+  { id: 'create', title: 'Create', lead: 'Кітаптан шабыт алып, өзің жаса', tone: 'green' },
+];
 
 export function TasksPage() {
   const { snapshot } = useStudentData();
@@ -22,16 +29,16 @@ export function TasksPage() {
     return Array.from(titles);
   }, [snapshot.books, snapshot.readingEntries]);
 
-  const doneCount = NOTE_TASKS.filter(
-    (task) => snapshot.notes.filter((note) => note.kind === task.kind).length >= task.target,
-  ).length;
+  const myImages = snapshot.media.filter(
+    (item) => item.studentId === snapshot.student.id && item.kind !== 'audio',
+  );
 
   return (
     <div className="tasks-page">
       <PageHeader
-        eyebrow="Оқу тапсырмалары"
+        eyebrow="Бір шығарма, үш оқу әрекеті"
         title="Тапсырмалар"
-        subtitle={`Кітапты қолыңа ал да, оқып отырып осында түрте бер. Әр жазбаға 1 ұпай. ${NOTE_TASKS.length} тапсырманың ${doneCount} орындалды.`}
+        subtitle="Кітапты қолыңа ал да, оқып отырып осында түрте бер. Әр жазбаға 1 ұпай."
       />
 
       <datalist id="task-book-titles">
@@ -40,14 +47,67 @@ export function TasksPage() {
         ))}
       </datalist>
 
-      <div className="tasks-grid">
-        {NOTE_TASKS.map((task) => (
-          <TaskCard
-            key={task.kind}
-            task={task}
-            open={openKind === task.kind}
-            onToggle={() => setOpenKind((current) => (current === task.kind ? null : task.kind))}
-          />
+      <div className="task-blocks">
+        {BLOCKS.map((block) => (
+          <section key={block.id} className={`task-block task-block--${block.tone}`}>
+            <header className="task-block__head">
+              <h2>{block.title}</h2>
+              <p>{block.lead}</p>
+            </header>
+
+            {block.id === 'read'
+              ? snapshot.quizzes.map((quiz) => {
+                  const attempts = snapshot.quizAttempts.filter((a) => a.quizId === quiz.id);
+                  const best = attempts.reduce((max, a) => Math.max(max, a.score), 0);
+                  return (
+                    <Link key={quiz.id} to={`/quiz/${quiz.id}`} className="card task-card task-card--link">
+                      <span className="task-card__head">
+                        <span className="task-card__icon">
+                          <Icon name={attempts.length ? 'checkCircle' : 'list'} size={24} />
+                        </span>
+                        <span className="task-card__title">
+                          <strong>Тест. {quiz.title}</strong>
+                          <small>
+                            {attempts.length
+                              ? `Ең жақсы нәтиже ${best} / ${quiz.questions.length}`
+                              : `${quiz.questions.length} сұрақ${quiz.bookTitle ? `, «${quiz.bookTitle}»` : ''}`}
+                          </small>
+                        </span>
+                        <Icon name="chevronRight" size={20} />
+                      </span>
+                    </Link>
+                  );
+                })
+              : null}
+
+            {NOTE_TASKS.filter((task) => task.block === block.id).map((task) => (
+              <TaskCard
+                key={task.kind}
+                task={task}
+                open={openKind === task.kind}
+                onToggle={() => setOpenKind((current) => (current === task.kind ? null : task.kind))}
+              />
+            ))}
+
+            {block.id === 'create' ? (
+              <Link to="/gallery/upload" className="card task-card task-card--link">
+                <span className="task-card__head">
+                  <span className="task-card__icon">
+                    <Icon name="camera" size={24} />
+                  </span>
+                  <span className="task-card__title">
+                    <strong>Кітапқа сурет сал</strong>
+                    <small>
+                      {myImages.length
+                        ? `${myImages.length} сурет жүктедің`
+                        : 'Салған суретіңді суретке түсіріп жүкте'}
+                    </small>
+                  </span>
+                  <Icon name="chevronRight" size={20} />
+                </span>
+              </Link>
+            ) : null}
+          </section>
         ))}
       </div>
     </div>

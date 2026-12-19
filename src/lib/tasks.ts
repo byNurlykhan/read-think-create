@@ -1,8 +1,11 @@
 import type { NoteKind } from './types';
 import type { IconName } from '../components/Icon';
 
+export type TaskBlock = 'read' | 'think' | 'create';
+
 export interface NoteTask {
   kind: NoteKind;
+  block: TaskBlock;
   /** Тапсырманың толық атауы. */
   title: string;
   /** Мұғалімнің тізімінде көрінетін қысқа атауы. */
@@ -17,6 +20,7 @@ export interface NoteTask {
 export const NOTE_TASKS: NoteTask[] = [
   {
     kind: 'insight',
+    block: 'think',
     title: '10 инсайт жаз',
     short: 'инсайт',
     target: 10,
@@ -27,16 +31,18 @@ export const NOTE_TASKS: NoteTask[] = [
   },
   {
     kind: 'word',
-    title: '15 жаңа сөз үйрен',
+    block: 'read',
+    title: '15 жаңа сөз бен термин үйрен',
     short: 'сөз',
     target: 15,
     icon: 'search',
-    hint: 'Кітаптан бұрын естімеген сөзді тауып, мағынасын үлкендерден не сөздіктен сұрап жаз.',
+    hint: 'Кітаптан бұрын естімеген сөзді не терминді тауып, мағынасын үлкендерден не сөздіктен сұрап жаз.',
     placeholder: 'Сөз. Мағынасы...',
     minLength: 5,
   },
   {
     kind: 'quote',
+    block: 'read',
     title: '5 ұнаған сөйлем',
     short: 'дәйексөз',
     target: 5,
@@ -47,6 +53,7 @@ export const NOTE_TASKS: NoteTask[] = [
   },
   {
     kind: 'question',
+    block: 'think',
     title: 'Авторға 5 сұрақ',
     short: 'сұрақ',
     target: 5,
@@ -57,7 +64,8 @@ export const NOTE_TASKS: NoteTask[] = [
   },
   {
     kind: 'summary',
-    title: '3 кітаптың қысқа мазмұны',
+    block: 'read',
+    title: 'Кітаптың қысқа мазмұны',
     short: 'мазмұн',
     target: 3,
     icon: 'list',
@@ -67,6 +75,7 @@ export const NOTE_TASKS: NoteTask[] = [
   },
   {
     kind: 'letter',
+    block: 'create',
     title: 'Кейіпкерге хат',
     short: 'хат',
     target: 1,
@@ -77,6 +86,7 @@ export const NOTE_TASKS: NoteTask[] = [
   },
   {
     kind: 'ending',
+    block: 'create',
     title: 'Басқаша соңы',
     short: 'соңы',
     target: 1,

@@ -228,6 +228,49 @@ export interface NewNoteInput {
   body: string;
 }
 
+export interface QuizQuestion {
+  text: string;
+  options: string[];
+  /** Тек мұғалімге көрінеді. Оқушыда бұл өріс болмайды. */
+  correct?: number;
+}
+
+export interface Quiz {
+  id: string;
+  classId: string;
+  title: string;
+  bookTitle: string;
+  questions: QuizQuestion[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface QuizAttempt {
+  id: string;
+  quizId: string;
+  classId: string;
+  studentId: string;
+  answers: number[];
+  score: number;
+  total: number;
+  xpAwarded: number;
+  createdAt: string;
+}
+
+export interface SaveQuizInput {
+  id?: string;
+  classId: string;
+  title: string;
+  bookTitle: string;
+  questions: QuizQuestion[];
+}
+
+export interface QuizResult {
+  score: number;
+  total: number;
+  xp: number;
+}
+
 export interface AdminTeacher {
   id: string;
   email: string;
@@ -283,6 +326,8 @@ export interface StudentSnapshot {
   weeklyResponse: WeeklyResponse | null;
   articles: Article[];
   notes: ReadingNote[];
+  quizzes: Quiz[];
+  quizAttempts: QuizAttempt[];
 }
 
 export interface TeacherProfile {
@@ -306,6 +351,8 @@ export interface TeacherSnapshot {
   articles: Article[];
   progress: BookProgress[];
   notes: ReadingNote[];
+  quizzes: Quiz[];
+  quizAttempts: QuizAttempt[];
 }
 
 export type Session =

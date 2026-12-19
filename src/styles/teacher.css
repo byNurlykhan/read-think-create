@@ -1223,3 +1223,35 @@
 .admin-teacher__main span { color: var(--muted, #667085); }
 .admin-teacher__main small { color: var(--muted, #667085); }
 .admin-teacher__actions { display: flex; gap: 8px; }
+
+/* Тест */
+.teacher-quizzes-page { display: grid; gap: 16px; }
+.quiz-admin-list { display: grid; gap: 14px; }
+.quiz-admin-card { display: grid; gap: 12px; }
+.quiz-admin-card__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.quiz-admin-card__empty { margin: 0; color: var(--muted, #667085); }
+.quiz-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.quiz-results li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--bg-soft, #f6f7fb);
+}
+.quiz-results small { color: var(--muted, #667085); }
+.quiz-edit-question {
+  border: 1px solid #e6e9f3;
+  border-radius: 16px;
+  padding: 12px 14px 14px;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.quiz-edit-question legend { font-weight: 700; padding: 0 6px; }
+.quiz-edit-option { display: flex; align-items: center; gap: 8px; }
+.quiz-edit-option input[type='radio'] { width: 20px; height: 20px; flex: none; }
+.quiz-edit-question__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.quiz-edit-question__foot small { flex: 1; color: var(--muted, #667085); }
+.icon-btn-plain { border: 0; background: none; cursor: pointer; color: var(--muted, #667085); padding: 4px; }
