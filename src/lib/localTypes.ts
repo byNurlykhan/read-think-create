@@ -62,6 +62,7 @@ export interface LocalState {
   notes?: ReadingNote[];
   quizzes?: Quiz[];
   quizAttempts?: QuizAttempt[];
+  pins?: Record<string, string>;
 }
 
 export interface LocalSession {

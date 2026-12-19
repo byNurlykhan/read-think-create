@@ -1255,3 +1255,8 @@
 .quiz-edit-question__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .quiz-edit-question__foot small { flex: 1; color: var(--muted, #667085); }
 .icon-btn-plain { border: 0; background: none; cursor: pointer; color: var(--muted, #667085); padding: 4px; }
+
+.student-pin { display: inline-flex; gap: 8px; align-items: center; }
+.student-pin code { font-weight: 700; letter-spacing: 2px; background: var(--bg-soft, #f2f4fa); padding: 1px 8px; border-radius: 8px; }
+.student-pin .text-link { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; }
+.students-pin-actions { display: inline-flex; flex-wrap: wrap; gap: 6px; }

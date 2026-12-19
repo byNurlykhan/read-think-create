@@ -17,6 +17,7 @@ export function StudentLoginPage() {
   const [selectedClassId, setSelectedClassId] = useState('');
   const [selectedStudentId, setSelectedStudentId] = useState('');
   const [code, setCode] = useState('');
+  const [pin, setPin] = useState('');
   const [search, setSearch] = useState('');
   const [showCode, setShowCode] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -70,11 +71,11 @@ export function StudentLoginPage() {
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!selectedClassId || !selectedStudentId || !code.trim()) return;
+    if (!selectedClassId || !selectedStudentId || !code.trim() || pin.trim().length !== 4) return;
     setSubmitting(true);
     setError(null);
     try {
-      await loginStudent(selectedClassId, selectedStudentId, code.trim());
+      await loginStudent(selectedClassId, selectedStudentId, code.trim(), pin.trim());
       navigate('/home', { replace: true });
     } catch (caught) {
       setError(errorMessage(caught));
@@ -88,7 +89,7 @@ export function StudentLoginPage() {
       role="student"
       eyebrow="Оқушы кіруі"
       title="Кітап әлеміне қош келдің!"
-      subtitle="Сыныбыңды таңда, атыңды тізімнен тап және сыныптың ортақ құпиясөзін жаз."
+      subtitle="Сыныбыңды таңда, атыңды тізімнен тап. Сосын сынып құпиясөзі мен өзіңнің жеке PIN-кодыңды жаз."
     >
       {loadError ? (
         <div className="form-error" role="alert">
@@ -225,6 +226,31 @@ export function StudentLoginPage() {
             </div>
           </div>
 
+          <div className="field">
+            <label className="field__label" htmlFor="student-pin">
+              Жеке PIN-код
+            </label>
+            <div className="input-wrap">
+              <Icon name="lock" size={20} />
+              <input
+                id="student-pin"
+                className="input input--with-icon"
+                type="password"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                value={pin}
+                onChange={(event) => {
+                  setPin(event.target.value.replace(/\D/g, '').slice(0, 4));
+                  setError(null);
+                }}
+                placeholder="4 сан, мұғалім береді"
+                autoComplete="off"
+                maxLength={4}
+              />
+            </div>
+            <p className="field__hint">Бұл кодты ешкімге айтпа. Ол сенің атыңды басқадан қорғайды.</p>
+          </div>
+
           {error ? (
             <div className="form-error" role="alert">
               <Icon name="alert" size={20} />
@@ -237,7 +263,7 @@ export function StudentLoginPage() {
             size="lg"
             fullWidth
             loading={submitting}
-            disabled={!selectedClassId || !selectedStudentId || !code.trim()}
+            disabled={!selectedClassId || !selectedStudentId || !code.trim() || pin.length !== 4}
             rightIcon={<Icon name="arrowRight" size={21} />}
           >
             Кіру
@@ -248,12 +274,12 @@ export function StudentLoginPage() {
               <Icon name="info" size={19} />
               <p>
                 <strong>Демо режим.</strong> 5 «А» сыныбын таңдап, кез келген оқушыны
-                белгіле. Сынып құпиясөзі: <code>{DEMO_INFO.classCode}</code>
+                белгіле. Сынып құпиясөзі: <code>{DEMO_INFO.classCode}</code>, PIN кез келген 4 сан.
               </p>
             </div>
           ) : (
             <p className="login-help">
-              Тізімде атың жоқ па? Сынып жетекшісіне хабарлас — ол сені қосады.
+              Тізімде атың жоқ па, не кодыңды ұмыттың ба? Сынып жетекшісіне айт, ол көмектеседі.
             </p>
           )}
         </form>

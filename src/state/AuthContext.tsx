@@ -19,7 +19,7 @@ interface AuthContextValue {
   bootError: string | null;
   loginTeacher: (email: string, password: string) => Promise<void>;
   registerTeacher: (input: RegisterTeacherInput) => Promise<{ needsEmailConfirmation: boolean }>;
-  loginStudent: (classId: string, studentId: string, code: string) => Promise<void>;
+  loginStudent: (classId: string, studentId: string, code: string, pin: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<Session>;
 }
@@ -78,8 +78,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const loginStudent = useCallback(
-    async (classId: string, studentId: string, code: string) => {
-      await backend.loginStudent(classId, studentId, code);
+    async (classId: string, studentId: string, code: string, pin: string) => {
+      await backend.loginStudent(classId, studentId, code, pin);
       await refreshSession();
     },
     [backend, refreshSession],

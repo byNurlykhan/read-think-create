@@ -47,6 +47,7 @@ export interface StudentProfile {
   xp: number;
   blocked: boolean;
   createdAt: string;
+  lastLoginAt?: string | null;
 }
 
 export interface Classmate {
@@ -353,6 +354,8 @@ export interface TeacherSnapshot {
   notes: ReadingNote[];
   quizzes: Quiz[];
   quizAttempts: QuizAttempt[];
+  /** Оқушы id → жеке PIN. Тек мұғалімге. */
+  pins: Record<string, string>;
 }
 
 export type Session =

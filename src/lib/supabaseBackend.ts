@@ -179,6 +179,7 @@ function mapStudentRow(row: any): StudentProfile {
     xp: Number(row.xp ?? 0),
     blocked: Boolean(row.blocked),
     createdAt: row.created_at,
+    lastLoginAt: row.last_login_at ?? null,
   };
 }
 
@@ -520,12 +521,13 @@ export class SupabaseBackend implements Backend {
     saveRoleHint(this.roleHint);
   }
 
-  async loginStudent(classId: string, studentId: string, code: string): Promise<void> {
+  async loginStudent(classId: string, studentId: string, code: string, pin: string): Promise<void> {
     await this.ensureAnonymousSession();
     const { data, error } = await this.client.rpc('student_login', {
       p_class_id: classId,
       p_student_id: studentId,
       p_code: code.trim(),
+      p_pin: pin.trim(),
     });
     if (error) {
       const parsed = supabaseError(error, 'Кіру мүмкін болмады.');
@@ -535,7 +537,8 @@ export class SupabaseBackend implements Backend {
       if (error.message) throw new AppError('AUTH', error.message);
       throw parsed;
     }
-    const result = data as { studentId: string; classId: string };
+    const result = data as { studentId: string; classId: string; error?: string };
+    if (result?.error) throw new AppError('AUTH', result.error);
     this.rememberStudent(result.studentId, result.classId);
   }
 
@@ -731,6 +734,7 @@ export class SupabaseBackend implements Backend {
         notes: [],
         quizzes: [],
         quizAttempts: [],
+        pins: {},
       };
     }
 
@@ -748,6 +752,7 @@ export class SupabaseBackend implements Backend {
       notesRes,
       quizzesRes,
       attemptsRes,
+      pinsRes,
     ] = await Promise.all([
       this.client.from('students').select('*').in('class_id', classIds),
       this.client.from('books').select('*').in('class_id', classIds),
@@ -762,7 +767,9 @@ export class SupabaseBackend implements Backend {
       this.client.from('reading_notes').select('*').in('class_id', classIds).order('created_at'),
       this.client.from('quizzes').select('*').in('class_id', classIds).order('created_at'),
       this.client.from('quiz_attempts').select('*').in('class_id', classIds).order('created_at'),
+      this.client.from('student_pins').select('student_id, pin').in('class_id', classIds),
     ]);
+    const pinRows = (take(pinsRes, 'Оқушы кодтарын жүктеу мүмкін болмады.') ?? []) as any[];
     const quizRows = (take(quizzesRes, 'Тесттерді жүктеу мүмкін болмады.') ?? []) as any[];
     const attemptRows = (take(attemptsRes, 'Тест нәтижелерін жүктеу мүмкін болмады.') ?? []) as any[];
     const noteRows = (take(notesRes, 'Тапсырмаларды жүктеу мүмкін болмады.') ?? []) as any[];
@@ -820,6 +827,7 @@ export class SupabaseBackend implements Backend {
       notes: noteRows.map(mapNoteRow),
       quizzes: quizRows.map(mapQuiz),
       quizAttempts: attemptRows.map(mapAttemptRow),
+      pins: Object.fromEntries(pinRows.map((row) => [row.student_id, row.pin])),
     };
   }
 
@@ -1217,6 +1225,12 @@ export class SupabaseBackend implements Backend {
   async adminSetSignupOpen(open: boolean): Promise<void> {
     const { error } = await this.client.rpc('admin_set_signup_open', { p_open: open });
     if (error) throw supabaseError(error, 'Тіркелу баптауын өзгерту мүмкін болмады.');
+  }
+
+  async resetStudentPin(studentId: string): Promise<string> {
+    const { data, error } = await this.client.rpc('teacher_reset_pin', { p_student_id: studentId });
+    if (error || !data) throw supabaseError(error, 'Жаңа код жасау мүмкін болмады.');
+    return String(data);
   }
 
   async setStudentBlocked(studentId: string, blocked: boolean): Promise<void> {

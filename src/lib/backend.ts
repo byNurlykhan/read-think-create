@@ -35,7 +35,7 @@ export interface Backend {
   getLoginOptions(): Promise<LoginClassOption[]>;
   registerTeacher(input: RegisterTeacherInput): Promise<{ needsEmailConfirmation: boolean }>;
   loginTeacher(email: string, password: string): Promise<void>;
-  loginStudent(classId: string, studentId: string, code: string): Promise<void>;
+  loginStudent(classId: string, studentId: string, code: string, pin: string): Promise<void>;
   logout(): Promise<void>;
 
   getStudentSnapshot(): Promise<StudentSnapshot>;
@@ -67,6 +67,7 @@ export interface Backend {
   setClassCode(classId: string, code: string): Promise<void>;
   addStudent(classId: string, fullName: string): Promise<void>;
   setStudentBlocked(studentId: string, blocked: boolean): Promise<void>;
+  resetStudentPin(studentId: string): Promise<string>;
   deleteStudent(studentId: string): Promise<void>;
   setClassGoal(classId: string, goalBooks: number): Promise<void>;
   setWeeklyTask(classId: string, prompt: string): Promise<void>;

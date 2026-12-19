@@ -345,7 +345,7 @@ export class LocalBackend implements Backend {
     });
   }
 
-  async loginStudent(classId: string, studentId: string, code: string): Promise<void> {
+  async loginStudent(classId: string, studentId: string, code: string, pin: string): Promise<void> {
     await this.enqueue(async () => {
       const state = this.requireState();
       const localClass = state.classes.find((item) => item.id === classId);
@@ -365,6 +365,12 @@ export class LocalBackend implements Backend {
       if (!valid) {
         throw new AppError('AUTH', 'Сыныптың құпиясөзі дұрыс емес.');
       }
+      const expected = state.pins?.[student.id];
+      if (expected && expected !== pin.trim()) {
+        throw new AppError('AUTH', 'Жеке PIN-код дұрыс емес. Оны мұғалімнен сұра.');
+      }
+      student.lastLoginAt = nowIso();
+      await saveStoredState(state);
       this.saveSession({ role: 'student', studentId: student.id, classId });
     });
   }
@@ -465,6 +471,11 @@ export class LocalBackend implements Backend {
         notes: (state.notes ?? []).filter((item) => classIds.has(item.classId)),
         quizzes: (state.quizzes ?? []).filter((item) => classIds.has(item.classId)),
         quizAttempts: (state.quizAttempts ?? []).filter((item) => classIds.has(item.classId)),
+        pins: Object.fromEntries(
+          state.students
+            .filter((item) => classIds.has(item.classId) && state.pins?.[item.id])
+            .map((item) => [item.id, state.pins?.[item.id] as string]),
+        ),
       };
     });
   }
@@ -1082,6 +1093,17 @@ export class LocalBackend implements Backend {
 
   async adminSetSignupOpen(): Promise<void> {
     throw new AppError('FORBIDDEN', 'Әкімші беті демо режимде жұмыс істемейді.');
+  }
+
+  async resetStudentPin(studentId: string): Promise<string> {
+    return this.enqueue(async () => {
+      const { student } = this.classStudent(studentId);
+      const state = this.requireState();
+      const pin = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+      state.pins = { ...(state.pins ?? {}), [student.id]: pin };
+      await saveStoredState(state);
+      return pin;
+    });
   }
 
   async setStudentBlocked(studentId: string, blocked: boolean): Promise<void> {

@@ -27,6 +27,53 @@ export function TeacherStudentsPage() {
   const [name, setName] = useState('');
   const [adding, setAdding] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [showPins, setShowPins] = useState(false);
+
+  const handleResetPin = async (studentId: string, studentName: string) => {
+    if (
+      !window.confirm(
+        `${studentName} үшін жаңа код жасайын ба? Ескі код бірден жарамсыз болады, бала қайта кіруі керек.`,
+      )
+    ) {
+      return;
+    }
+    setBusyId(studentId);
+    try {
+      const pin = await backend.resetStudentPin(studentId);
+      await refresh();
+      setShowPins(true);
+      showToast(`${studentName} үшін жаңа код ${pin}`);
+    } catch (caught) {
+      showToast(errorMessage(caught), 'error');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const printPins = () => {
+    if (!activeClass) return;
+    const esc = (value: string) =>
+      value.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch] as string);
+    const cards = students
+      .map(
+        (student) => `<div class="c"><b>${esc(student.fullName)}</b><span>${esc(activeClass.name)}</span><i>PIN ${esc(snapshot.pins[student.id] ?? '----')}</i></div>`,
+      )
+      .join('');
+    const win = window.open('', '_blank');
+    if (!win) {
+      showToast('Жаңа терезе ашылмады. Браузерде қалқымалы терезеге рұқсат беріңіз.', 'error');
+      return;
+    }
+    win.document.write(`<!doctype html><html lang="kk"><head><meta charset="utf-8"><title>${esc(activeClass.name)} кодтары</title><style>
+      body{font-family:system-ui,sans-serif;margin:16px}
+      .g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+      .c{border:1.5px dashed #888;border-radius:10px;padding:14px;display:grid;gap:4px;break-inside:avoid}
+      .c b{font-size:15px}.c span{color:#555;font-size:12px}.c i{font-style:normal;font-size:22px;font-weight:700;letter-spacing:3px}
+      p{color:#555;font-size:12px}
+    </style></head><body><p>Қиып алып, әр балаға өз кодын беріңіз. Сайтқа кірерде сынып құпиясөзі мен осы PIN керек.</p><div class="g">${cards}</div><script>window.onload=()=>window.print()</script></body></html>`);
+    win.document.close();
+  };
+
 
   const students = activeClass
     ? snapshot.students
@@ -159,7 +206,16 @@ export function TeacherStudentsPage() {
         <SectionTitle
           title="Тіркелген оқушылар"
           subtitle="Бұғатталған баланың деректері сақталады. Өшірілген баланың бәрі өшеді."
-          action={<span className="count-chip">{students.length} оқушы</span>}
+          action={
+            <span className="students-pin-actions">
+              <Button size="sm" variant="ghost" onClick={() => setShowPins((v) => !v)} leftIcon={<Icon name={showPins ? 'eyeOff' : 'eye'} size={16} />}>
+                {showPins ? 'Кодтарды жасыру' : 'Кодтарды көрсету'}
+              </Button>
+              <Button size="sm" variant="secondary" disabled={students.length === 0} onClick={printPins} leftIcon={<Icon name="download" size={16} />}>
+                Кодтарды басып шығару
+              </Button>
+            </span>
+          }
         />
         {students.length === 0 ? (
           <EmptyState
@@ -188,8 +244,23 @@ export function TeacherStudentsPage() {
                       ) : null}
                     </strong>
                     <small>
-                      {rank.current.title} · {student.xp} ұпай · тіркелген:{' '}
-                      {formatDateKey(localDateKey(new Date(student.createdAt)))}
+                      {rank.current.title}, {student.xp} ұпай. Соңғы кірген күні{' '}
+                      {student.lastLoginAt
+                        ? formatDateKey(localDateKey(new Date(student.lastLoginAt)))
+                        : 'әлі кірмеген'}
+                      .
+                    </small>
+                    <small className="student-pin">
+                      PIN{' '}
+                      <code>{showPins ? (snapshot.pins[student.id] ?? 'жоқ') : '••••'}</code>
+                      <button
+                        type="button"
+                        className="text-link"
+                        disabled={isBusy}
+                        onClick={() => void handleResetPin(student.id, student.fullName)}
+                      >
+                        Жаңа код
+                      </button>
                     </small>
                   </div>
                   <Button
@@ -245,9 +316,7 @@ export function TeacherStudentsPage() {
 
       <p className="teacher-note">
         <Icon name="shield" size={18} />
-        Оқушылардың құпиясөздері жеке сақталмайды: кіру үшін сыныптың ортақ құпиясөзі
-        қолданылады және ол шифрланып сақталады. Бұғатталған оқушының барлық оқу
-        деректері сақталады.
+        Бала кірерде сынып құпиясөзі мен өзінің 4 санды PIN-кодын жазады. Сондықтан сыныптасының атынан кіре алмайды. Код қатарынан 5 рет қате терілсе, сол баланың кіруі 15 минутқа тоқтайды. Кодты ұмытса, «Жаңа код» батырмасын басыңыз.
       </p>
     </div>
   );
