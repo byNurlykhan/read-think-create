@@ -38,6 +38,7 @@ import { TeacherStudentsPage } from './pages/TeacherStudentsPage';
 import { UlanPage } from './pages/UlanPage';
 import { WelcomePage } from './pages/WelcomePage';
 import { AuthProvider, useAuth } from './state/AuthContext';
+import { exitPublicDemo, isPublicDemo } from './lib/demoMode';
 
 
 function ScrollToTop() {
@@ -84,6 +85,21 @@ function BootErrorScreen({ message }: { message: string }) {
   );
 }
 
+function PublicDemoBar() {
+  if (!isPublicDemo()) return null;
+  const base = import.meta.env.BASE_URL || '/';
+  return (
+    <div className="public-demo-bar" role="note">
+      <span>Демо нұсқа. Мұнда жасалған ештеңе нағыз жүйеге түспейді.</span>
+      <a href={`${base}?demo=student`}>Оқушы панелі</a>
+      <a href={`${base}?demo=teacher`}>Мұғалім панелі</a>
+      <button type="button" onClick={exitPublicDemo}>
+        Шығу
+      </button>
+    </div>
+  );
+}
+
 function AppRoutes() {
   const { ready, bootError } = useAuth();
 
@@ -92,6 +108,7 @@ function AppRoutes() {
 
   return (
     <>
+      <PublicDemoBar />
       <ScrollToTop />
       <Suspense fallback={<PageLoader text="Кітап ашылып жатыр..." />}>
         <Routes>

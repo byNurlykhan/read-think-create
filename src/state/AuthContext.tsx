@@ -9,6 +9,8 @@ import {
 } from 'react';
 import type { Backend, RegisterTeacherInput } from '../lib/backend';
 import { getBackend } from '../lib/backendFactory';
+import { DEMO_INFO } from '../lib/demo';
+import { readDemoRequest } from '../lib/demoMode';
 import { errorMessage } from '../lib/errors';
 import type { Session } from '../lib/types';
 
@@ -37,6 +39,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (async () => {
       try {
         await backend.init();
+        const demoRole = readDemoRequest();
+        if (demoRole) {
+          if (demoRole === 'teacher') {
+            await backend.loginTeacher(DEMO_INFO.teacherEmail, DEMO_INFO.teacherPassword);
+          } else {
+            const options = await backend.getLoginOptions();
+            const demoClass = options[0];
+            const demoStudent = demoClass?.students.find((s) => s.fullName.startsWith('Айша')) ?? demoClass?.students[0];
+            if (demoClass && demoStudent) {
+              await backend.loginStudent(demoClass.id, demoStudent.id, DEMO_INFO.classCode, '1234');
+            }
+          }
+          const target = demoRole === 'teacher' ? '#/teacher' : '#/home';
+          window.history.replaceState(null, '', `${window.location.pathname}${target}`);
+        }
         const storedSession = await backend.getSession();
         if (active) {
           setSession(storedSession);

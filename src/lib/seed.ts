@@ -12,6 +12,9 @@ import type {
   HabitCheck,
   ReadingAnswers,
   ReadingEntry,
+  ReadingNote,
+  Quiz,
+  QuizAttempt,
   StudentProfile,
   WeeklyResponse,
   WeeklyTask,
@@ -821,6 +824,10 @@ export async function createSeed(): Promise<SeedResult> {
     weeklyResponses,
     articles,
     progress: progressItems,
+    notes: demoNotes(),
+    quizzes: [demoQuiz()],
+    quizAttempts: demoAttempts(),
+    pins: { 'st-1': '1234', 'st-2': '5821', 'st-3': '3307', 'st-4': '9146', 'st-5': '2718', 'st-6': '6402', 'st-7': '4859', 'st-8': '7093' },
   };
 
   // Демо-деректердегі жалпы ұпай әрекеттердің нақты қосындысынан есептеледі.
@@ -950,4 +957,61 @@ ${Array.from({ length: 30 }, (_, i) => `<circle cx="${(i * 89 + 23) % 790 + 5}" 
 <path d="M100 500 q40 -70 80 0 q-40 28 -80 0Z" fill="#2F54EB" transform="rotate(-12 140 470)"/>
 <text x="400" y="570" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" fill="#6E4A1E">Батырлар сарайы</text>
 </svg>`;
+}
+
+const DEMO_QUIZ_ID = 'quiz-taza-bulak';
+
+function demoQuiz(): Quiz {
+  return {
+    id: DEMO_QUIZ_ID,
+    classId: CLASS_ID,
+    title: '«Таза бұлақ» бойынша',
+    bookTitle: 'Таза бұлақ',
+    questions: [
+      { text: '«Таза бұлақ» кітабын кім жазған?', options: ['Абай Құнанбайұлы', 'Ыбырай Алтынсарин', 'Мағжан Жұмабаев'], correct: 1 },
+      { text: 'Әңгімелердегі басты ой қандай?', options: ['Кішкентай нәрседен үлкен сабақ шығады', 'Байлық бәрінен маңызды', 'Жалғыз жүрген жақсы'], correct: 0 },
+      { text: 'Ескі таға туралы әңгіме нені үйретеді?', options: ['Ұқыпсыздықты', 'Ұсақ нәрсені елемей қоймауды', 'Асығуды'], correct: 1 },
+    ],
+    createdAt: isoDaysAgo(5, 9),
+    updatedAt: isoDaysAgo(5, 9),
+  };
+}
+
+function demoAttempts(): QuizAttempt[] {
+  const make = (studentId: string, score: number, days: number): QuizAttempt => ({
+    id: `attempt-${studentId}`,
+    quizId: DEMO_QUIZ_ID,
+    classId: CLASS_ID,
+    studentId,
+    answers: [],
+    score,
+    total: 3,
+    xpAwarded: score,
+    createdAt: isoDaysAgo(days, 16),
+  });
+  return [make('st-2', 3, 4), make('st-3', 2, 3), make('st-4', 3, 2), make('st-5', 1, 2)];
+}
+
+function demoNotes(): ReadingNote[] {
+  const items: [string, ReadingNote['kind'], string, string, number][] = [
+    ['st-1', 'insight', 'Таза бұлақ', 'Құмырсқаның ақсақ болса да үйіне жеткенін оқып, мен де бір ісімді аяғына дейін жеткізуге уәде бердім.', 6],
+    ['st-1', 'insight', 'Таза бұлақ', 'Ағашты жас кезінде түзеу керек екен. Әдет те сол сияқты, ерте бастаған оңай.', 5],
+    ['st-1', 'insight', 'Аттың сыны', 'Абай атты суреттегенде әр мүшесін айтады. Мұқият қарасаң, қарапайым нәрсе де әдемі көрінеді.', 4],
+    ['st-1', 'word', 'Таза бұлақ', 'Тұяқ. Аттың аяғының ең төменгі мүйізді бөлігі.', 4],
+    ['st-1', 'word', 'Аттың сыны', 'Сауыр. Аттың арқасының артқы жағы.', 3],
+    ['st-1', 'quote', 'Таза бұлақ', '«Бір таға үшін бір ат жоғалды» деген ой ұнады, себебі ұсақ нәрсенің де мәні бар.', 3],
+    ['st-1', 'question', 'Таза бұлақ', 'Ыбырай ата, бұл әңгімелерді балаларға арнап неге қысқа етіп жаздыңыз?', 2],
+    ['st-1', 'letter', 'Таза бұлақ', 'Сәлем, кішкентай құмырсқа! Сен аяғың ауырса да тоқтамадың. Мен сабақ қиын болғанда сені есіме аламын. Сен маған шыдамдылықты үйреттің, рахмет саған.', 1],
+    ['st-2', 'insight', 'Таза бұлақ', 'Жалқаулық бір күнде көрінбейді, бірақ бір күні бәрібір алдыңнан шығады.', 3],
+    ['st-3', 'word', 'Аттың сыны', 'Құлан. Жабайы жылқы тұқымдас жануар.', 2],
+  ];
+  return items.map(([studentId, kind, bookTitle, body, days], index) => ({
+    id: `note-${index}`,
+    classId: CLASS_ID,
+    studentId,
+    kind,
+    bookTitle,
+    body,
+    createdAt: isoDaysAgo(days, 17),
+  }));
 }

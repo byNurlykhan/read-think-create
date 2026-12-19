@@ -1257,3 +1257,29 @@ select.input {
   font-weight: 800;
   text-align: center;
 }
+
+.public-demo-bar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  background: #1e2a78;
+  color: #fff;
+  font-size: 0.86rem;
+}
+.public-demo-bar a,
+.public-demo-bar button {
+  color: #ffd666;
+  font-weight: 700;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+}
